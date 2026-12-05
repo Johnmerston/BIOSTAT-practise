@@ -39,9 +39,30 @@
              aria-labelledby="tab-faculty" tabindex="-1" hidden>
       <h2 class="section-title">Faculty Dashboard</h2>
       <p class="section-lead">
-        Prepare and configure practical exercises for your class. No login is required —
-        everything runs inside the browser on the student's own device.
+        Prepare and configure practical exercises for your class. This dashboard is
+        password-protected — everything runs inside the browser on your own device.
       </p>
+
+      <!-- ---------- Faculty lock ---------- -->
+      <div class="card faculty-lock" id="faculty-lock">
+        <h3>Faculty access</h3>
+        <p>Enter the faculty password to open the dashboard. The student workspace
+           and graphs stay available to everyone.</p>
+        <div class="field">
+          <label for="faculty-password">Password</label>
+          <input type="password" id="faculty-password" maxlength="64"
+                 autocomplete="current-password" aria-describedby="faculty-lock-error">
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="btn-faculty-unlock">Unlock</button>
+        </div>
+        <p class="msg" id="faculty-lock-error" role="alert" hidden></p>
+      </div>
+
+      <div id="faculty-content" hidden>
+      <div class="btn-row faculty-bar">
+        <button type="button" class="btn" id="btn-faculty-lock">Lock dashboard</button>
+      </div>
 
       <!-- ---------- Dataset Generator ---------- -->
       <div class="card">
@@ -181,7 +202,7 @@
           <div class="field">
             <label for="set-expected-k">Expected K (optional override)</label>
             <input type="number" id="set-expected-k" min="1" step="1"
-                   placeholder="Default: Sturges' rule" inputmode="numeric">
+                   placeholder="Default: &radic;n rounded to nearest" inputmode="numeric">
           </div>
 
           <div class="field">
@@ -239,8 +260,8 @@
              and export images, but the title, colour, axis and layout controls are hidden.</p>
         </div>
 
-        <p class="hint">Default conventions: K&nbsp;=&nbsp;1&nbsp;+&nbsp;3.322&middot;log<sub>10</sub>(n)
-           (Sturges&rsquo; rule), h&nbsp;=&nbsp;R/K rounded up.</p>
+        <p class="hint">Default conventions: K&nbsp;=&nbsp;&radic;n rounded to the
+           nearest whole number, h&nbsp;=&nbsp;R/K rounded up.</p>
 
         <p class="msg" id="settings-status" role="status" hidden></p>
       </div>
@@ -258,6 +279,7 @@
         </div>
         <p class="msg" id="new-exercise-status" role="status" hidden></p>
       </div>
+      </div><!-- /#faculty-content -->
     </section>
 
     <!-- =================== STUDENT WORKSPACE =================== -->

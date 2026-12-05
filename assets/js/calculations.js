@@ -23,7 +23,7 @@
     validation: true,   // compare entries against expected values
     attempts: 0,        // 0 = unlimited
     reveal: false,      // show expected values after submission
-    expectedK: null,    // faculty override (default: Sturges' rule)
+    expectedK: null,    // faculty override (default: square-root method, round(√n))
     expectedH: null,    // faculty override (default: R/K rounded up)
     allowedMethods: 'both',   // inclusive / exclusive availability
     allowAddRemove: true,     // students may add or remove intervals
@@ -137,7 +137,7 @@
   /* ------------------ Expected values ------------------------
      Conventions (faculty may override K and h):
        Xmin / Xmax / R  — straight from the dataset
-       K                — Sturges' rule: 1 + 3.322 * log10(n)
+       K                — square-root method: round(√n), minimum 1
        h                — R / K rounded up (1 when R = 0)
      Nothing is shown to the student unless the faculty
      enables "reveal answers after submission".
@@ -165,7 +165,7 @@
 
     var k = settings.expectedK !== null
       ? settings.expectedK
-      : Math.max(1, Math.round(1 + 3.322 * Math.log10(n)));
+      : Math.max(1, Math.round(Math.sqrt(n)));
 
     var h = settings.expectedH !== null
       ? settings.expectedH

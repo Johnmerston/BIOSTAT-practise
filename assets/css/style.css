@@ -1154,3 +1154,17 @@ input[type="range"] {
     transition: none;
   }
 }
+
+/* ---------------- Faculty password gate ---------------- */
+
+.faculty-lock {
+  max-width: 480px;
+}
+
+.faculty-lock h3 {
+  margin-top: 0;
+}
+
+.faculty-bar {
+  margin-bottom: 1rem;
+}

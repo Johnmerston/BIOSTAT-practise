@@ -11,8 +11,8 @@ It is designed to be hosted on **GitHub Pages**.
 
 | Section | Description |
 |---|---|
-| **Faculty Dashboard** | Generate random datasets, upload CSV/XLSX files, configure exercise settings and distribute datasets to students (via direct display or a shareable URL). |
-| **Student Workspace** | Step-by-step flow: read the dataset, manually calculate X<sub>min</sub>, X<sub>max</sub>, range R, number of class intervals K and class width h, then build inclusive or exclusive class intervals and produce a frequency distribution table. |
+| **Faculty Dashboard** | Password-protected: generate random datasets, upload CSV/XLSX files, configure exercise settings and distribute datasets to students (via direct display or a shareable URL). Only devices that have entered the faculty password stay unlocked. |
+| **Student Workspace** | Step-by-step flow: read the dataset, manually calculate X<sub>min</sub>, X<sub>max</sub>, range R, number of class intervals K (square-root method, K = &radic;n rounded to the nearest whole number) and class width h, then build inclusive or exclusive class intervals and produce a frequency distribution table. |
 | **Graph Generator** | Histogram, bar graph and frequency polygon generated from the student's own class intervals and frequencies, with full customisation and PNG/CSV export. |
 
 ## Technology stack
@@ -20,7 +20,7 @@ It is designed to be hosted on **GitHub Pages**.
 - HTML5, CSS3, JavaScript (ES6+) — no build step, no framework
 - Responsive, mobile-first custom stylesheet (no heavy UI dependency)
 - PapaParse — CSV parsing *(added with the dataset module)*
-- Plotly.js — chart rendering *(added with the graph module)*
+- Custom lightweight canvas chart engine — histogram, bar graph, frequency polygon
 - LocalStorage — temporary session persistence
 
 ## Project structure
@@ -44,7 +44,7 @@ biostatistics-simulator/
 │   │   ├── charts.js         # canvas chart engine           (Phase 6)
 │   │   ├── graphs.js         # graph panel controls          (Phase 6)
 │   │   ├── export.js         # PNG and CSV export            (Phase 8)
-│   │   └── faculty.js        # faculty configuration         (Phase 9)
+│   │   └── faculty.js        # password gate + faculty config  (Phase 9)
 │   │
 │   ├── vendor/
 │   │   ├── papaparse.min.js  # CSV parsing
