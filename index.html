@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Interactive biostatistics practical simulator for frequency distribution and graphical representation of data.">
+  <meta name="color-scheme" content="light">
+  <title>Biostatistics Practical Simulator</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+  <!-- ======================= HEADER ======================= -->
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <h1>Biostatistics Practical Simulator</h1>
+        <p>Frequency distribution &amp; graphical representation — practical exam practice</p>
+      </div>
+
+      <nav class="mode-switch" role="tablist" aria-label="Primary sections">
+        <button type="button" class="mode-btn" role="tab" id="tab-faculty"
+                aria-controls="faculty-panel" aria-selected="false" tabindex="-1"
+                data-mode="faculty">Faculty</button>
+        <button type="button" class="mode-btn" role="tab" id="tab-student"
+                aria-controls="student-panel" aria-selected="true"
+                data-mode="student">Student</button>
+        <button type="button" class="mode-btn" role="tab" id="tab-graph"
+                aria-controls="graph-panel" aria-selected="false" tabindex="-1"
+                data-mode="graph">Graphs</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- =================== FACULTY DASHBOARD =================== -->
+    <section class="app-panel" id="faculty-panel" role="tabpanel"
+             aria-labelledby="tab-faculty" tabindex="-1" hidden>
+      <h2 class="section-title">Faculty Dashboard</h2>
+      <p class="section-lead">
+        Prepare and configure practical exercises for your class. No login is required —
+        everything runs inside the browser on the student's own device.
+      </p>
+
+      <!-- ---------- Dataset Generator ---------- -->
+      <div class="card">
+        <h3>Dataset Generator</h3>
+        <p>Configure a random dataset for your class, then generate it. Press
+           <strong>Regenerate</strong> to draw a fresh sample with the same settings.</p>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="gen-title">Dataset title</label>
+            <input type="text" id="gen-title" value="Practical Dataset" maxlength="80" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="gen-type">Dataset type</label>
+            <select id="gen-type">
+              <option value="continuous">Continuous numerical data</option>
+              <option value="discrete">Discrete numerical data</option>
+              <option value="paired">Paired X–Y observations</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="gen-n">Number of observations</label>
+            <input type="number" id="gen-n" min="1" max="5000" step="1" value="50" inputmode="numeric">
+          </div>
+          <div class="field" id="gen-decfield">
+            <label for="gen-decimals">Decimal places</label>
+            <input type="number" id="gen-decimals" min="0" max="6" step="1" value="1" inputmode="numeric">
+          </div>
+          <div class="field">
+            <label for="gen-min">Minimum possible value</label>
+            <input type="number" id="gen-min" step="any" value="10" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label for="gen-max">Maximum possible value</label>
+            <input type="number" id="gen-max" step="any" value="100" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label for="gen-xname">X-axis variable name</label>
+            <input type="text" id="gen-xname" value="X" maxlength="40" autocomplete="off">
+          </div>
+          <div class="field" id="gen-yfield" hidden>
+            <label for="gen-yname">Y-axis variable name</label>
+            <input type="text" id="gen-yname" value="Y" maxlength="40" autocomplete="off">
+          </div>
+        </div>
+
+        <p class="msg" id="gen-error" role="alert" hidden></p>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="btn-generate">Generate dataset</button>
+        </div>
+      </div>
+
+      <!-- ---------- Dataset Upload ---------- -->
+      <div class="card">
+        <h3>Dataset Upload</h3>
+        <p>Upload a CSV or XLSX file — a single column, or two columns for paired X–Y data.
+           Column headers are detected automatically.</p>
+
+        <input type="file" id="file-input" class="file-input" accept=".csv,.txt,.xlsx,.xls">
+
+        <p class="msg" id="upload-error" role="alert" hidden></p>
+
+        <div id="assign-block" hidden>
+          <p class="hint" id="upload-meta"></p>
+          <div class="grid-2">
+            <div class="field">
+              <label for="col-x">X-axis variable</label>
+              <select id="col-x"></select>
+            </div>
+            <div class="field">
+              <label for="col-y">Y-axis variable (optional)</label>
+              <select id="col-y">
+                <option value="-1">— none —</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ---------- Preview & distribution ---------- -->
+      <div class="card" id="preview-card" hidden>
+        <h3>Preview</h3>
+        <p class="hint" id="preview-meta"></p>
+
+        <div class="table-wrap">
+          <table class="data-table" id="preview-table">
+            <thead id="preview-head"></thead>
+            <tbody id="preview-body"></tbody>
+          </table>
+        </div>
+
+        <p class="msg" id="preview-warning" hidden></p>
+
+        <div class="btn-row btn-row-top">
+          <button type="button" class="btn btn-primary" id="btn-publish">Publish to student workspace</button>
+          <button type="button" class="btn btn-secondary" id="btn-share">Copy shareable link</button>
+        </div>
+
+        <div class="field" id="share-block" hidden>
+          <label for="share-url">Shareable link</label>
+          <input type="text" id="share-url" readonly>
+          <p class="msg" id="share-msg" role="status" hidden></p>
+        </div>
+
+        <p class="msg" id="publish-status" role="status" hidden></p>
+      </div>
+
+      <!-- ---------- Exercise settings ---------- -->
+      <div class="card">
+        <h3>Exercise Settings</h3>
+
+        <div class="grid-2">
+          <div class="field">
+            <label class="check">
+              <input type="checkbox" id="set-validation" checked>
+              <span><strong>Validate student calculations</strong></span>
+            </label>
+            <p class="hint">Compare student entries with the expected values and show
+               Correct / Incorrect feedback.</p>
+          </div>
+
+          <div class="field">
+            <label for="set-attempts">Attempts allowed (0 = unlimited)</label>
+            <input type="number" id="set-attempts" min="0" max="99" step="1" value="0" inputmode="numeric">
+          </div>
+
+          <div class="field">
+            <label class="check">
+              <input type="checkbox" id="set-reveal">
+              <span><strong>Reveal answers after submission</strong></span>
+            </label>
+            <p class="hint">Show the expected values once a student submits.
+               Off by default — incorrect submissions never reveal the answer.</p>
+          </div>
+
+          <div class="field">
+            <label for="set-expected-k">Expected K (optional override)</label>
+            <input type="number" id="set-expected-k" min="1" step="1"
+                   placeholder="Default: Sturges' rule" inputmode="numeric">
+          </div>
+
+          <div class="field">
+            <label for="set-expected-h">Expected h (optional override)</label>
+            <input type="number" id="set-expected-h" min="0.000001" step="any"
+                   placeholder="Default: R/K rounded up" inputmode="decimal">
+          </div>
+
+          <div class="field">
+            <label for="set-methods">Interval methods available</label>
+            <select id="set-methods">
+              <option value="both">Inclusive and exclusive</option>
+              <option value="inclusive">Inclusive only</option>
+              <option value="exclusive">Exclusive only</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label class="check">
+              <input type="checkbox" id="set-addremove" checked>
+              <span><strong>Allow students to add or remove intervals</strong></span>
+            </label>
+            <p class="hint">When off, students can still edit the limits of existing intervals.</p>
+          </div>
+        </div>
+
+        <h4 class="subhead">Graph permissions</h4>
+
+        <div class="field">
+          <span class="field-label" id="set-types-label">Graph types students may use</span>
+          <div class="check-row" role="group" aria-labelledby="set-types-label">
+            <label class="check">
+              <input type="checkbox" id="set-type-histogram" checked>
+              <span>Histogram</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" id="set-type-bar" checked>
+              <span>Bar graph</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" id="set-type-polygon" checked>
+              <span>Frequency polygon</span>
+            </label>
+          </div>
+          <p class="hint">At least one type must stay enabled. Disabled types are hidden
+             from the student&rsquo;s graph workspace.</p>
+        </div>
+
+        <div class="field">
+          <label class="check">
+            <input type="checkbox" id="set-customize" checked>
+            <span><strong>Allow students to customise graph appearance</strong></span>
+          </label>
+          <p class="hint">When off, students can still switch between permitted graph types
+             and export images, but the title, colour, axis and layout controls are hidden.</p>
+        </div>
+
+        <p class="hint">Default conventions: K&nbsp;=&nbsp;1&nbsp;+&nbsp;3.322&middot;log<sub>10</sub>(n)
+           (Sturges&rsquo; rule), h&nbsp;=&nbsp;R/K rounded up.</p>
+
+        <p class="msg" id="settings-status" role="status" hidden></p>
+      </div>
+
+      <!-- ---------- New practical exercise ---------- -->
+      <div class="card">
+        <h3>New Practical Exercise</h3>
+        <p>Start a fresh exercise for your class: clears the published dataset, student
+           intervals, calculation entries and graph, while keeping the settings configured
+           above.</p>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="btn-new-exercise">
+            Create new practical exercise
+          </button>
+        </div>
+        <p class="msg" id="new-exercise-status" role="status" hidden></p>
+      </div>
+    </section>
+
+    <!-- =================== STUDENT WORKSPACE =================== -->
+    <section class="app-panel" id="student-panel" role="tabpanel"
+             aria-labelledby="tab-student" tabindex="-1">
+      <h2 class="section-title">Student Workspace</h2>
+
+      <!-- Progress indicator -->
+      <div class="progress-block">
+        <div class="progress-meta">
+          <span id="progress-text">Step 1 of 7 &middot; Home</span>
+          <span id="progress-percent">14%</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-label="Practical progress"
+             aria-valuemin="1" aria-valuemax="7" aria-valuenow="1">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+
+      <!-- Step navigation -->
+      <ol class="stepper" id="stepper">
+        <li><button type="button" class="step-btn is-active" data-step="1" aria-current="step"><span class="step-num">1</span>Home</button></li>
+        <li><button type="button" class="step-btn" data-step="2"><span class="step-num">2</span>Dataset</button></li>
+        <li><button type="button" class="step-btn" data-step="3"><span class="step-num">3</span>Calculations</button></li>
+        <li><button type="button" class="step-btn" data-step="4"><span class="step-num">4</span>Class Intervals</button></li>
+        <li><button type="button" class="step-btn" data-step="5"><span class="step-num">5</span>Frequency Table</button></li>
+        <li><button type="button" class="step-btn" data-step="6"><span class="step-num">6</span>Graph Generator</button></li>
+        <li><button type="button" class="step-btn" data-step="7"><span class="step-num">7</span>Export</button></li>
+      </ol>
+
+      <!-- Step panels -->
+      <div class="step-panels">
+
+        <!-- Step 1: Home -->
+        <section class="step-panel card" data-step-panel="1" aria-label="Home">
+          <h3>Welcome</h3>
+          <p>
+            This workspace simulates a biostatistics practical examination. You receive a
+            dataset and independently calculate the descriptive statistics needed to build a
+            frequency distribution, then generate statistical graphs from your own values.
+          </p>
+          <ul class="checklist">
+            <li>Read the dataset and find X<sub>min</sub>, X<sub>max</sub> and the range R</li>
+            <li>Decide the number of class intervals K and the class width h</li>
+            <li>Construct the class intervals and check the frequencies</li>
+            <li>Generate a histogram, bar graph or frequency polygon</li>
+            <li>Export your graph and frequency table</li>
+          </ul>
+          <button type="button" class="btn btn-primary" data-goto-step="2">Start practical</button>
+        </section>
+
+        <!-- Step 2: Dataset -->
+        <section class="step-panel card" data-step-panel="2" aria-label="Dataset" hidden>
+          <h3>Dataset</h3>
+          <p id="ds-intro">
+            Your dataset appears here once it has been shared by your faculty. Observations
+            are shown in a vertically scrollable table so the whole dataset stays readable
+            on a phone screen, with a clear observation count.
+          </p>
+
+          <p class="msg" id="ds-load-msg" role="status" hidden></p>
+
+          <div id="student-dataset" hidden>
+            <div class="ds-head">
+              <span class="badge" id="ds-badge"></span>
+              <span class="ds-count" id="ds-count"></span>
+            </div>
+            <h4 class="subheading" id="ds-title"></h4>
+            <p class="hint" id="ds-vars"></p>
+
+            <div class="table-wrap" id="ds-wrap">
+              <table class="data-table">
+                <thead id="ds-thead"></thead>
+                <tbody id="ds-tbody"></tbody>
+              </table>
+            </div>
+
+            <p class="msg" id="ds-warning" hidden></p>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn-secondary" id="btn-ds-expand" hidden>Expand dataset</button>
+            </div>
+          </div>
+
+          <div class="empty" id="ds-empty">
+            <strong>No dataset loaded yet.</strong>
+            <span>Open a shared dataset link, or wait for your faculty to publish one.</span>
+          </div>
+        </section>
+
+        <!-- Step 3: Calculations -->
+        <section class="step-panel card" data-step-panel="3" aria-label="Calculations" hidden>
+          <h3>Manual calculations</h3>
+          <p>
+            Calculate each value from the dataset and enter it yourself. The application does
+            not calculate or reveal K and h for you.
+          </p>
+
+          <div class="calc-status">
+            <span class="calc-chip" id="calc-mode">Validation on</span>
+            <span class="calc-chip" id="calc-attempts">Unlimited attempts</span>
+          </div>
+
+          <p class="msg" id="calc-nods" hidden>
+            Waiting for a dataset — ask your faculty to publish one, or open a shared link.
+          </p>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="in-xmin">Minimum value (X<sub>min</sub>)</label>
+              <input type="number" id="in-xmin" step="any" inputmode="decimal" autocomplete="off">
+              <span class="field-status" id="st-xmin"></span>
+            </div>
+            <div class="field">
+              <label for="in-xmax">Maximum value (X<sub>max</sub>)</label>
+              <input type="number" id="in-xmax" step="any" inputmode="decimal" autocomplete="off">
+              <span class="field-status" id="st-xmax"></span>
+            </div>
+            <div class="field">
+              <label for="in-range">Range (R)</label>
+              <input type="number" id="in-range" step="any" inputmode="decimal" autocomplete="off">
+              <span class="field-status" id="st-range"></span>
+            </div>
+            <div class="field">
+              <label for="in-k">Class intervals (K)</label>
+              <input type="number" id="in-k" step="1" min="1" inputmode="numeric" autocomplete="off">
+              <span class="field-status" id="st-k"></span>
+            </div>
+            <div class="field">
+              <label for="in-h">Class width (h)</label>
+              <input type="number" id="in-h" step="any" inputmode="decimal" autocomplete="off">
+              <span class="field-status" id="st-h"></span>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="btn-submit-calc" disabled>Submit calculations</button>
+          </div>
+
+          <div class="feedback" id="calc-feedback" role="status" hidden></div>
+
+          <div class="reveal-box" id="calc-reveal" hidden>
+            <strong>Expected values</strong>
+            <ul id="calc-reveal-list"></ul>
+          </div>
+
+          <p class="hint">Your entries are saved on this device automatically as you type.</p>
+        </section>
+
+        <!-- Step 4: Class Intervals -->
+        <section class="step-panel card" data-step-panel="4" aria-label="Class Intervals" hidden>
+          <h3>Class intervals</h3>
+          <p>
+            Using your K and h, build the class intervals with one of the two methods
+            permitted for this exercise. Enter each class limit, then generate the
+            frequency table.
+          </p>
+
+          <fieldset class="field fieldset">
+            <legend>Interval method</legend>
+            <label class="radio">
+              <input type="radio" name="interval-method" value="inclusive" checked>
+              <span><strong>Inclusive</strong> — e.g. 10&ndash;19, 20&ndash;29, 30&ndash;39</span>
+            </label>
+            <label class="radio">
+              <input type="radio" name="interval-method" value="exclusive">
+              <span><strong>Exclusive</strong> — e.g. 10&ndash;20, 20&ndash;30, 30&ndash;40</span>
+            </label>
+          </fieldset>
+
+          <details class="collapsible">
+            <summary>How each method works</summary>
+            <div class="collapsible-body">
+              <p>
+                <strong>Inclusive:</strong> both limits belong to the class. For continuous
+                data the application derives class boundaries, for example
+                9.5&ndash;19.5, 19.5&ndash;29.5, 29.5&ndash;39.5.
+              </p>
+              <p>
+                <strong>Exclusive:</strong> lower&nbsp;&le;&nbsp;X&nbsp;&lt;&nbsp;upper, so the
+                upper limit is excluded from the class. The final interval must include the
+                maximum observation.
+              </p>
+            </div>
+          </details>
+
+          <p class="msg" id="iv-khint" hidden></p>
+
+          <div class="iv-builder" id="iv-builder">
+            <div class="grid-2">
+              <div class="field">
+                <label for="iv-new-lower">Lower class limit</label>
+                <input type="number" id="iv-new-lower" step="any" inputmode="decimal" autocomplete="off">
+              </div>
+              <div class="field">
+                <label for="iv-new-upper">Upper class limit</label>
+                <input type="number" id="iv-new-upper" step="any" inputmode="decimal" autocomplete="off">
+              </div>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-secondary" id="btn-iv-add">Add interval</button>
+              <button type="button" class="btn btn-primary" id="btn-iv-build">Generate frequency table</button>
+            </div>
+          </div>
+
+          <p class="msg" id="iv-error" role="alert" hidden></p>
+          <p class="msg" id="iv-status" role="status" hidden></p>
+
+          <div class="iv-list" id="iv-list" hidden></div>
+        </section>
+
+        <!-- Step 5: Frequency Table -->
+        <section class="step-panel card" data-step-panel="5" aria-label="Frequency Table" hidden>
+          <h3>Frequency distribution</h3>
+          <p>Frequencies are counted directly from the original dataset once your intervals are confirmed.</p>
+
+          <div class="empty" id="freq-empty">
+            <strong>No intervals configured yet.</strong>
+            <span>Build your class intervals in the Class Intervals step, then generate the table.</span>
+          </div>
+
+          <div id="freq-block" hidden>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Class Interval</th>
+                    <th scope="col" class="num">Frequency</th>
+                    <th scope="col" class="num">Midpoint</th>
+                  </tr>
+                </thead>
+                <tbody id="freq-body"></tbody>
+                <tfoot id="freq-foot"></tfoot>
+              </table>
+            </div>
+
+            <h4 class="subheading">Validation</h4>
+            <ul class="check-list" id="freq-checks"></ul>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn-secondary" id="btn-iv-edit">Edit class intervals</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 6: Graph Generator -->
+        <section class="step-panel card" data-step-panel="6" aria-label="Graph Generator" hidden>
+          <h3>Graph generator</h3>
+          <p>
+            Build a histogram, bar graph or frequency polygon from your frequency table,
+            adjust the appearance to your liking, then export the result.
+          </p>
+          <button type="button" class="btn btn-primary" data-mode-target="graph">Open graph generator</button>
+        </section>
+
+        <!-- Step 7: Export -->
+        <section class="step-panel card" data-step-panel="7" aria-label="Export" hidden>
+          <h3>Export</h3>
+          <p>
+            Download your finished graph as a high-resolution PNG image and your frequency
+            distribution table as a CSV file for submission.
+          </p>
+
+          <div class="empty" id="export-empty">
+            <strong>Nothing to export yet.</strong>
+            <span>Complete your frequency table and generate a graph first.</span>
+            <div class="btn-row" style="justify-content:center">
+              <button type="button" class="btn btn-primary" data-goto-step="5">Go to frequency table</button>
+            </div>
+          </div>
+
+          <div id="export-ready" hidden>
+            <div class="msg" data-kind="info" id="export-summary"></div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="btn-export-png">Export graph (PNG)</button>
+              <button type="button" class="btn btn-secondary" id="btn-export-csv">Download frequency table (CSV)</button>
+            </div>
+            <div class="msg" id="export-msg" hidden></div>
+          </div>
+        </section>
+
+      </div><!-- /step-panels -->
+
+      <!-- Step controls -->
+      <div class="step-controls">
+        <button type="button" class="btn btn-secondary" id="btn-prev" disabled>Back</button>
+        <button type="button" class="btn btn-primary" id="btn-next">Next</button>
+      </div>
+    </section>
+
+    <!-- =================== GRAPH GENERATOR =================== -->
+    <section class="app-panel" id="graph-panel" role="tabpanel"
+             aria-labelledby="tab-graph" tabindex="-1" hidden>
+      <h2 class="section-title">Graph Generator</h2>
+      <p class="section-lead">
+        Choose the graph type that suits your frequency distribution. Every graph is drawn
+        from your own class intervals and frequencies and can be exported as a PNG image.
+      </p>
+
+      <!-- Empty state: no frequency table yet -->
+      <div class="empty" id="graph-empty">
+        <strong>No frequency table yet</strong>
+        <span>Publish your dataset and generate the frequency distribution table first &mdash;
+              every graph is drawn from your own class intervals and frequencies.</span>
+        <div class="btn-row" style="justify-content:center">
+          <button type="button" class="btn btn-primary" data-goto-step="5">Go to frequency table</button>
+        </div>
+      </div>
+
+      <div id="graph-workspace" hidden>
+        <!-- Graph type selector -->
+        <div class="seg" role="tablist" aria-label="Graph type">
+          <button type="button" class="seg-btn is-active" data-graph-type="histogram"
+                  aria-selected="true">Histogram</button>
+          <button type="button" class="seg-btn" data-graph-type="bar"
+                  aria-selected="false">Bar graph</button>
+          <button type="button" class="seg-btn" data-graph-type="polygon"
+                  aria-selected="false">Frequency polygon</button>
+        </div>
+
+        <!-- Density notice (unequal class widths) -->
+        <div class="msg" id="graph-density" data-kind="info" hidden>
+          Class widths are unequal &mdash; this histogram plots <strong>frequency density</strong>
+          (frequency &divide; class width) on the Y-axis so bar areas stay proportional to frequency.
+        </div>
+
+        <!-- Canvas -->
+        <div class="graph-frame">
+          <canvas id="graph-canvas" role="img"
+                  aria-label="Graph preview of your frequency distribution"></canvas>
+        </div>
+        <p class="graph-meta" id="graph-meta" aria-live="polite"></p>
+
+        <!-- Controls -->
+        <div class="graph-controls" id="graph-controls">
+          <!-- General settings (Module 5) -->
+          <fieldset class="fieldset" id="gc-general">
+            <legend>Titles &amp; text</legend>
+            <div class="field">
+              <label for="gc-title">Graph title</label>
+              <input type="text" id="gc-title" maxlength="90"
+                     placeholder="Optional: e.g. Distribution of Score">
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="gc-xtitle">X-axis title</label>
+                <input type="text" id="gc-xtitle" maxlength="50" placeholder="Auto">
+              </div>
+              <div class="field">
+                <label for="gc-ytitle">Y-axis title</label>
+                <input type="text" id="gc-ytitle" maxlength="50" placeholder="Auto">
+              </div>
+              <div class="field">
+                <label for="gc-font">Font family</label>
+                <select id="gc-font">
+                  <option value="system">System (default)</option>
+                  <option value="arial">Arial</option>
+                  <option value="georgia">Georgia</option>
+                  <option value="times">Times New Roman</option>
+                  <option value="verdana">Verdana</option>
+                  <option value="mono">Courier New</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="gc-fontsize">Font size <span class="val" id="gc-fontsize-val">13 px</span></label>
+                <input type="range" id="gc-fontsize" min="10" max="22" step="1" value="13">
+              </div>
+              <div class="field">
+                <label for="gc-bgcolor">Background colour</label>
+                <input type="color" id="gc-bgcolor" value="#ffffff">
+              </div>
+              <div class="field">
+                <label for="gc-plotcolor">Plot background</label>
+                <input type="color" id="gc-plotcolor" value="#ffffff">
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- Colour settings (Module 5) -->
+          <fieldset class="fieldset" id="gc-colors">
+            <legend>Colours</legend>
+            <div class="palette-row">
+              <span class="palette-label">Palettes</span>
+              <button type="button" class="palette" data-palette="academic"
+                      style="--sw:#2f6fd0">Academic</button>
+              <button type="button" class="palette" data-palette="teal"
+                      style="--sw:#0f7a6c">Teal</button>
+              <button type="button" class="palette" data-palette="warm"
+                      style="--sw:#c2410c">Warm</button>
+              <button type="button" class="palette" data-palette="slate"
+                      style="--sw:#334155">Slate</button>
+              <button type="button" class="palette" data-palette="violet"
+                      style="--sw:#7c3aed">Violet</button>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="gc-barcolor">Primary graph colour</label>
+                <input type="color" id="gc-barcolor" value="#2f6fd0">
+              </div>
+              <div class="field">
+                <label for="gc-secondary">Secondary graph colour</label>
+                <input type="color" id="gc-secondary" value="#4d5b70">
+              </div>
+              <div class="field">
+                <label for="gc-bordercolor">Bar border colour</label>
+                <input type="color" id="gc-bordercolor" value="#1b4a8f">
+              </div>
+              <div class="field">
+                <label for="gc-linecolor">Line colour</label>
+                <input type="color" id="gc-linecolor" value="#1b4a8f">
+              </div>
+              <div class="field">
+                <label for="gc-markercolor">Marker colour</label>
+                <input type="color" id="gc-markercolor" value="#1b4a8f">
+              </div>
+              <div class="field">
+                <label for="gc-gridcolor">Grid colour</label>
+                <input type="color" id="gc-gridcolor" value="#e2e8f0">
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- Histogram + bar graph bars -->
+          <fieldset class="fieldset" id="gc-bars">
+            <legend>Bars</legend>
+            <div class="grid-2">
+              <div class="field" id="gc-opacity-field">
+                <label for="gc-opacity">Opacity <span class="val" id="gc-opacity-val">100%</span></label>
+                <input type="range" id="gc-opacity" min="10" max="100" step="5" value="100">
+              </div>
+              <div class="field" id="gc-barwidth-field" hidden>
+                <label for="gc-barwidth">Bar width <span class="val" id="gc-barwidth-val">70%</span></label>
+                <input type="range" id="gc-barwidth" min="20" max="100" step="5" value="70">
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- Polygon line & markers -->
+          <fieldset class="fieldset" id="gc-line" hidden>
+            <legend>Line &amp; markers</legend>
+            <div class="grid-2">
+              <div class="field">
+                <label for="gc-linewidth">Thickness <span class="val" id="gc-linewidth-val">2.5 px</span></label>
+                <input type="range" id="gc-linewidth" min="1" max="8" step="0.5" value="2.5">
+              </div>
+              <div class="field">
+                <label for="gc-marker">Point markers</label>
+                <select id="gc-marker">
+                  <option value="circle">Circle</option>
+                  <option value="square">Square</option>
+                  <option value="diamond">Diamond</option>
+                  <option value="none">None</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="gc-markersize">Marker size <span class="val" id="gc-markersize-val">6 px</span></label>
+                <input type="range" id="gc-markersize" min="3" max="14" step="1" value="6">
+              </div>
+            </div>
+            <label class="check">
+              <input type="checkbox" id="gc-anchors">
+              <span>Add zero-frequency points at each end</span>
+            </label>
+          </fieldset>
+
+          <!-- Axis settings (Module 5) -->
+          <fieldset class="fieldset" id="gc-axes">
+            <legend>Axes</legend>
+            <label class="check">
+              <input type="checkbox" id="gc-grid" checked>
+              <span>Show grid lines</span>
+            </label>
+            <div class="grid-2">
+              <div class="field" id="gc-xmin-field">
+                <label for="gc-xmin">X-axis minimum</label>
+                <input type="number" id="gc-xmin" step="any" placeholder="Auto">
+              </div>
+              <div class="field" id="gc-xmax-field">
+                <label for="gc-xmax">X-axis maximum</label>
+                <input type="number" id="gc-xmax" step="any" placeholder="Auto">
+              </div>
+              <div class="field">
+                <label for="gc-ymin">Y-axis minimum</label>
+                <input type="number" id="gc-ymin" step="any" placeholder="Auto">
+              </div>
+              <div class="field">
+                <label for="gc-ymax">Y-axis maximum</label>
+                <input type="number" id="gc-ymax" step="any" placeholder="Auto">
+              </div>
+              <div class="field" id="gc-xtick-field" hidden>
+                <label for="gc-xtick">X tick interval</label>
+                <input type="number" id="gc-xtick" step="any" min="0" placeholder="Auto">
+              </div>
+              <div class="field">
+                <label for="gc-ytick">Y tick interval</label>
+                <input type="number" id="gc-ytick" step="any" min="0" placeholder="Auto">
+              </div>
+              <div class="field">
+                <label for="gc-rotation">X label rotation</label>
+                <select id="gc-rotation">
+                  <option value="auto">Auto (rotate when crowded)</option>
+                  <option value="0">Horizontal</option>
+                  <option value="45">Diagonal (45&deg;)</option>
+                  <option value="90">Vertical (90&deg;)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="gc-numfmt">Number formatting</label>
+                <select id="gc-numfmt">
+                  <option value="auto">Automatic</option>
+                  <option value="int">Whole numbers</option>
+                  <option value="1dp">1 decimal place</option>
+                  <option value="2dp">2 decimal places</option>
+                </select>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- Appearance (Module 5) -->
+          <fieldset class="fieldset" id="gc-appearance">
+            <legend>Appearance</legend>
+            <label class="check">
+              <input type="checkbox" id="gc-datalabels">
+              <span>Show data labels</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" id="gc-legend">
+              <span>Show legend</span>
+            </label>
+            <div class="grid-2">
+              <div class="field">
+                <label for="gc-margin">Margins <span class="val" id="gc-margin-val">0 px</span></label>
+                <input type="range" id="gc-margin" min="0" max="48" step="4" value="0">
+              </div>
+              <div class="field">
+                <label for="gc-width">Graph width (px)</label>
+                <input type="number" id="gc-width" min="320" max="2400" step="10" value="800">
+              </div>
+              <div class="field">
+                <label for="gc-height">Graph height (px)</label>
+                <input type="number" id="gc-height" min="200" max="1600" step="10" value="450">
+              </div>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="panel-actions">
+          <button type="button" class="btn btn-primary" id="gc-export">Export PNG</button>
+          <button type="button" class="btn btn-secondary" id="gc-reset">Reset appearance</button>
+          <button type="button" class="btn btn-secondary" data-mode-target="student">Back to student workspace</button>
+        </div>
+        <div class="msg" id="gc-export-msg" data-kind="ok" hidden></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ======================= FOOTER ======================= -->
+  <footer class="app-footer">
+    <p>Biostatistics Practical Simulator &middot; Runs entirely in your browser &middot; No data leaves this device</p>
+  </footer>
+
+  <script src="assets/vendor/papaparse.min.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/dataset.js"></script>
+  <script src="assets/js/calculations.js"></script>
+  <script src="assets/js/intervals.js"></script>
+  <script src="assets/js/frequency.js"></script>
+  <script src="assets/js/charts.js"></script>
+  <script src="assets/js/graphs.js"></script>
+  <script src="assets/js/export.js"></script>
+  <script src="assets/js/faculty.js"></script>
+</body>
+</html>
