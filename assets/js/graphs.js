@@ -24,12 +24,12 @@
     background: '#ffffff',
     plotBackground: '#ffffff',
     /* Colours (Module 5) */
-    barColor: '#2f6fd0',
-    secondaryColor: '#4d5b70',
-    borderColor: '#1b4a8f',
-    lineColor: '#1b4a8f',
-    markerColor: '#1b4a8f',
-    gridColor: '#e2e8f0',
+    barColor: '#3978c9',
+    secondaryColor: '#778397',
+    borderColor: '#244c83',
+    lineColor: '#244c83',
+    markerColor: '#244c83',
+    gridColor: '#dce6f3',
     /* Bars / line (Module 4) */
     opacity: 100,
     barWidth: 70,
@@ -66,24 +66,24 @@
 
   var PALETTES = {
     academic: {
-      barColor: '#2f6fd0', secondaryColor: '#4d5b70', borderColor: '#1b4a8f',
-      lineColor: '#1b4a8f', markerColor: '#1b4a8f', gridColor: '#e2e8f0'
+      barColor: '#3978c9', secondaryColor: '#778397', borderColor: '#244c83',
+      lineColor: '#244c83', markerColor: '#244c83', gridColor: '#dce6f3'
     },
-    teal: {
-      barColor: '#0f7a6c', secondaryColor: '#3d6b64', borderColor: '#0a5a50',
-      lineColor: '#0a5a50', markerColor: '#0a5a50', gridColor: '#d9eeeb'
+    sky: {
+      barColor: '#8dbbf0', secondaryColor: '#3978c9', borderColor: '#244c83',
+      lineColor: '#244c83', markerColor: '#244c83', gridColor: '#e8f0fa'
     },
-    warm: {
-      barColor: '#c2410c', secondaryColor: '#8a5a44', borderColor: '#9a3412',
-      lineColor: '#9a3412', markerColor: '#9a3412', gridColor: '#f6e3d7'
+    coral: {
+      barColor: '#f05b55', secondaryColor: '#f6a09a', borderColor: '#c8443f',
+      lineColor: '#c8443f', markerColor: '#c8443f', gridColor: '#fbe3e1'
+    },
+    deep: {
+      barColor: '#244c83', secondaryColor: '#3978c9', borderColor: '#17233b',
+      lineColor: '#17233b', markerColor: '#17233b', gridColor: '#dce6f3'
     },
     slate: {
-      barColor: '#334155', secondaryColor: '#64748b', borderColor: '#1e293b',
-      lineColor: '#1e293b', markerColor: '#1e293b', gridColor: '#e2e8f0'
-    },
-    violet: {
-      barColor: '#7c3aed', secondaryColor: '#6d28d9', borderColor: '#5b21b6',
-      lineColor: '#5b21b6', markerColor: '#5b21b6', gridColor: '#e9e2fb'
+      barColor: '#778397', secondaryColor: '#3978c9', borderColor: '#17233b',
+      lineColor: '#17233b', markerColor: '#17233b', gridColor: '#e2e7ee'
     }
   };
 

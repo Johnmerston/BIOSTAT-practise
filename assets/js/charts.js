@@ -15,10 +15,10 @@
     background: '#ffffff',
     plotBackground: '#ffffff',
     grid: true,
-    gridColor: '#e2e8f0',
-    axisColor: '#4d5b70',
-    labelColor: '#4d5b70',
-    titleColor: '#16202e',
+    gridColor: '#dce6f3',
+    axisColor: '#778397',
+    labelColor: '#778397',
+    titleColor: '#17233b',
     fontFamily: FONT_STACK,
     fontSize: 13,
     title: '',
@@ -35,13 +35,13 @@
     legend: false,
     legendLabel: '',
     margin: 0,         // extra padding on every side (px)
-    barColor: '#2f6fd0',
-    secondaryColor: '#4d5b70',
-    borderColor: '#1b4a8f',
+    barColor: '#3978c9',
+    secondaryColor: '#778397',
+    borderColor: '#244c83',
     opacity: 1,
     barWidth: 0.7,    // fraction of the category slot (bar graph)
     dataLabels: false,
-    lineColor: '#1b4a8f',
+    lineColor: '#244c83',
     lineWidth: 2.5,
     markerStyle: 'circle', // circle | square | diamond | none
     markerSize: 6,
@@ -724,7 +724,7 @@
         var legendY = box.t + 10;
 
         ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
-        ctx.strokeStyle = '#d9e0ea';
+        ctx.strokeStyle = '#c9ddf3';
         ctx.lineWidth = 1;
         ctx.fillRect(legendX, legendY, legendW, legendH);
         ctx.strokeRect(legendX + 0.5, legendY + 0.5, legendW, legendH);
@@ -732,7 +732,7 @@
         var swatchColor = type === 'polygon' ? style.lineColor : style.barColor;
         ctx.fillStyle = swatchColor;
         ctx.fillRect(legendX + padX, legendY + (legendH - swatch) / 2, swatch, swatch);
-        ctx.strokeStyle = 'rgba(0, 0, 0, 0.18)';
+        ctx.strokeStyle = 'rgba(23, 35, 59, 0.18)';
         ctx.strokeRect(legendX + padX + 0.5, legendY + (legendH - swatch) / 2 + 0.5, swatch, swatch);
 
         ctx.fillStyle = style.labelColor;

@@ -35,6 +35,21 @@ devices load it with a short class code.
 - LocalStorage — temporary session persistence
 - Google Apps Script + Google Sheets — optional class sync (no build step)
 
+## Colour palette
+
+| Colour | Hex | Use |
+|---|---|---|
+| Ink Navy | `#17233B` | Primary text |
+| Deep Blue | `#244C83` | Secondary headings |
+| Cobalt Blue | `#3978C9` | Primary actions |
+| Sky Blue | `#8DBBF0` | Chart highlights |
+| Pale Blue | `#E8F0FA` | Cards and panels |
+| Coral Red | `#F05B55` | Accent |
+| Soft Coral | `#F6A09A` | Secondary accent |
+| Warm Ivory | `#F7F5EF` | Main background |
+| Pure White | `#FFFFFF` | Input fields and cards |
+| Muted Slate | `#778397` | Secondary text, labels |
+
 ## Project structure
 
 ```text
@@ -67,7 +82,7 @@ biostatistics-simulator/
 │   │   ├── html-to-image.min.js # report HTML → PNG image
 │   │   └── xlsx.full.min.js  # XLSX parsing (loaded on demand)
 │   │
-│   └── images/               # favicons + Home background (source: source-chart.png)
+│   └── images/               # favicons, logo and source artwork
 │
 ├── google-apps-script/
 │   └── Code.gs               # Google Sheets backend for class sync
