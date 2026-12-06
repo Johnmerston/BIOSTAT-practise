@@ -298,6 +298,111 @@ html.view-touch[data-view="desktop"] .view-switch {
   color: var(--ink-soft);
 }
 
+/* Class-code loader on the Student menu */
+.cloud-load {
+  margin: 0 0 1rem;
+  padding: 0.8rem 0.9rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.cloud-load > label {
+  display: block;
+  margin-bottom: 0.45rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.cloud-load-row {
+  display: flex;
+  align-items: stretch;
+  gap: 0.5rem;
+}
+
+.cloud-load-row input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  font-family: inherit;
+  font-size: 1rem;
+  color: var(--ink);
+  text-transform: uppercase;
+}
+
+.cloud-load-row input:focus {
+  border-color: var(--primary);
+}
+
+.cloud-load-row .btn {
+  flex: none;
+}
+
+.cloud-load .hint {
+  margin: 0.5rem 0 0;
+}
+
+.cloud-load .msg {
+  margin-bottom: 0;
+}
+
+/* Class code shown on the faculty preview */
+.class-code {
+  margin-top: 0.9rem;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--primary-soft);
+}
+
+.class-code-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.class-code-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.class-code code {
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--primary);
+}
+
+.class-code .hint {
+  margin: 0.5rem 0 0.65rem;
+}
+
+/* Collapsible server settings on the faculty dashboard */
+.cloud-settings {
+  margin-top: 0.7rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--line);
+}
+
+.cloud-settings summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.cloud-settings[open] summary {
+  margin-bottom: 0.8rem;
+}
+
 .module-list {
   display: grid;
   gap: 0.6rem;

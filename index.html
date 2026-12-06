@@ -31,7 +31,7 @@
   <meta name="description" content="Interactive biostatistics practical exercises: frequency distribution, graphs and Unit I statistical analyses.">
   <meta name="color-scheme" content="light">
   <title>Biostatistics</title>
-  <link rel="stylesheet" href="assets/css/style.css?v=20261206-1">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261206-2">
 </head>
 <body>
 
@@ -215,6 +215,60 @@
         </div>
 
         <p class="msg" id="publish-status" role="status" hidden></p>
+
+        <div class="class-code" id="class-code-box" hidden>
+          <div class="class-code-line">
+            <span class="class-code-label">Class code</span>
+            <code id="class-code-value"></code>
+            <button type="button" class="btn btn-secondary" id="btn-copy-class-code">Copy</button>
+          </div>
+          <p class="hint">Students open <strong>Student &rarr; Load a class dataset</strong>
+             and type this code. Each publish also creates a sheet tab with this name.</p>
+          <button type="button" class="btn btn-primary" id="btn-open-workspace">
+            Open student workspace
+          </button>
+        </div>
+      </div>
+
+      <!-- ---------- Class sync ---------- -->
+      <div class="card" id="cloud-card">
+        <h3>Class sync (Google Sheets)</h3>
+        <p>Publish each dataset to a Google Sheet so students on other devices can load
+           it with the class code. Every publish creates a sheet tab named after the
+           Test ID.</p>
+        <p class="hint" id="cloud-status">Checking the class sync setup&hellip;</p>
+
+        <details class="cloud-settings">
+          <summary>Server settings</summary>
+
+          <div class="field">
+            <label for="cloud-endpoint">Apps Script Web App URL</label>
+            <input type="url" id="cloud-endpoint"
+                   placeholder="https://script.google.com/macros/s/&hellip;/exec"
+                   autocomplete="off" spellcheck="false">
+          </div>
+
+          <div class="field">
+            <label for="cloud-key">Write key (only if set in the script)</label>
+            <input type="password" id="cloud-key" autocomplete="off"
+                   placeholder="Leave blank if the script has no WRITE_KEY">
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-secondary" id="btn-cloud-save">
+              Save settings
+            </button>
+            <button type="button" class="btn btn-secondary" id="btn-cloud-test">
+              Test connection
+            </button>
+          </div>
+
+          <p class="msg" id="cloud-settings-msg" role="status" hidden></p>
+
+          <p class="hint">These settings apply to this device only. To let students use
+             the class sheet, put the Web App URL in
+             <code>assets/js/cloud-config.js</code> and redeploy the site.</p>
+        </details>
       </div>
 
       <!-- ---------- Exercise settings ---------- -->
@@ -371,6 +425,18 @@
         <div class="menu-dataset" id="menu-dataset" hidden>
           <span class="test-id" id="menu-test-id"></span>
           <span id="menu-dataset-meta"></span>
+        </div>
+
+        <div class="cloud-load" id="cloud-load">
+          <label for="cloud-code">Load a class dataset</label>
+          <div class="cloud-load-row">
+            <input type="text" id="cloud-code" placeholder="TEST-XXXXXX" maxlength="32"
+                   autocomplete="off" autocapitalize="characters" spellcheck="false">
+            <button type="button" class="btn btn-primary" id="btn-cloud-load">Load</button>
+          </div>
+          <p class="hint">Type the class code (Test ID / sheet name) your faculty gives you.
+             The dataset opens with its Test ID on the strip.</p>
+          <p class="msg" id="cloud-load-msg" role="status" hidden></p>
         </div>
 
         <div class="module-list" id="module-list">
@@ -1107,18 +1173,20 @@
     </div>
   </div>
 
-  <script src="assets/vendor/papaparse.min.js?v=20261206-1"></script>
-  <script src="assets/js/app.js?v=20261206-1"></script>
-  <script src="assets/js/dataset.js?v=20261206-1"></script>
-  <script src="assets/js/calculations.js?v=20261206-1"></script>
-  <script src="assets/js/intervals.js?v=20261206-1"></script>
-  <script src="assets/js/frequency.js?v=20261206-1"></script>
-  <script src="assets/js/charts.js?v=20261206-1"></script>
-  <script src="assets/js/graphs.js?v=20261206-1"></script>
-  <script src="assets/js/export.js?v=20261206-1"></script>
-  <script src="assets/js/faculty.js?v=20261206-1"></script>
-  <script src="assets/js/analysis.js?v=20261206-1"></script>
-  <script src="assets/js/pdf.js?v=20261206-1"></script>
+  <script src="assets/vendor/papaparse.min.js?v=20261206-2"></script>
+  <script src="assets/js/cloud-config.js?v=20261206-2"></script>
+  <script src="assets/js/app.js?v=20261206-2"></script>
+  <script src="assets/js/dataset.js?v=20261206-2"></script>
+  <script src="assets/js/calculations.js?v=20261206-2"></script>
+  <script src="assets/js/intervals.js?v=20261206-2"></script>
+  <script src="assets/js/frequency.js?v=20261206-2"></script>
+  <script src="assets/js/charts.js?v=20261206-2"></script>
+  <script src="assets/js/graphs.js?v=20261206-2"></script>
+  <script src="assets/js/export.js?v=20261206-2"></script>
+  <script src="assets/js/faculty.js?v=20261206-2"></script>
+  <script src="assets/js/analysis.js?v=20261206-2"></script>
+  <script src="assets/js/cloud.js?v=20261206-2"></script>
+  <script src="assets/js/pdf.js?v=20261206-2"></script>
 
   <!-- Print-only session report (populated on demand by pdf.js) -->
   <div id="print-view" aria-hidden="true"></div>

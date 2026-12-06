@@ -6,8 +6,10 @@ representation of data, and the Unit I analysis measures (central tendency, disp
 coefficient of variation and standard error), in an environment that simulates a
 biostatistics practical examination.
 
-The application runs **entirely on the client side**: no backend, no database, no API keys.
-It is designed to be hosted on **GitHub Pages**.
+The application runs **entirely on the client side** for its calculations: no backend, no
+database, no API keys. It is designed to be hosted on **GitHub Pages**. An optional
+**Google Sheets sync** lets faculty publish a dataset once and have students on other
+devices load it with a short class code.
 
 ## Features
 
@@ -15,7 +17,8 @@ It is designed to be hosted on **GitHub Pages**.
 |---|---|
 | **Home** | The site always opens on a landing page with two choices: **Faculty** and **Student**. Each opens as a full page without the site banner, and a back-to-home button is always one tap away. A small **Mobile / Desktop** switch at the bottom-right lets phone users request the full desktop layout; the choice is remembered. Shared dataset links also land here, with a note that the dataset is ready. |
 | **Faculty Dashboard** | Password-protected: generate random datasets, upload CSV/XLSX files, configure exercise settings and distribute datasets to students (via direct display or a shareable URL). Every published test set receives a short **Test ID** (for example `TEST-7K3Q9M`) so faculty and students can confirm they are working on the same practical. Only devices that have entered the faculty password stay unlocked. Faculty can enable or disable each Unit I analysis module individually. |
-| **Student module menu** | The Student page lists every practical vertically, from **Frequency Distribution** through **Central Tendency**, **Dispersion**, **Coefficient of Variation** and **Standard Error**. The current Test ID and observation count are shown above the list. |
+| **Student module menu** | The Student page lists every practical vertically, from **Frequency Distribution** through **Central Tendency**, **Dispersion**, **Coefficient of Variation** and **Standard Error**. The current Test ID and observation count are shown above the list. Students can also type a **class code** to load a dataset published from another device. |
+| **Class sync (Google Sheets)** | Optional: faculty publish each dataset to a Google Sheet through a Google Apps Script Web App. Every publish creates a sheet tab named after the class code (the Test ID), and students on any device load it with **Student → Load a class dataset**. Without a class sheet, faculty can still hand out the encrypted shareable link. |
 | **Student Workspace** | Each module from the list opens as its own full-page workspace: the top **20%** shows the published raw dataset in a single row that scrolls left to right, and the bottom **80%** holds the active module. The step-by-step flow covers reading the dataset, manually calculating X<sub>min</sub>, X<sub>max</sub>, range R, number of class intervals K (square-root method, K = &radic;n rounded to the nearest whole number) and class width h, then building inclusive or exclusive class intervals and producing a frequency distribution table. |
 | **Unit I analysis modules** | Four modules alongside the frequency distribution: **Central Tendency** (mean, median, mode), **Dispersion** (min, max, range, variance, SD), **Coefficient of Variation** (CV % with interpretation) and **Standard Error** (SEM, sample versus population basis). Students calculate every value by hand and submit for automated evaluation; wrong answers receive a hint explaining the likely mistake, and each submission reveals the formulae with a step-by-step breakdown. Each module works from the raw observations or from the student's frequency distribution wherever that is mathematically applicable. |
 | **Graph Generator** | Histogram, bar graph and frequency polygon generated from the student's own class intervals and frequencies, with full customisation and PNG/CSV export. It opens from the Graph Generator step of the frequency distribution rather than from a separate top-level page. |
@@ -29,6 +32,7 @@ It is designed to be hosted on **GitHub Pages**.
 - PapaParse — CSV parsing *(added with the dataset module)*
 - Custom lightweight canvas chart engine — histogram, bar graph, frequency polygon
 - LocalStorage — temporary session persistence
+- Google Apps Script + Google Sheets — optional class sync (no build step)
 
 ## Project structure
 
@@ -45,6 +49,8 @@ biostatistics-simulator/
 │   ├── js/
 │   │   ├── app.js            # navigation, stepper, session persistence
 │   │   ├── dataset.js        # dataset generation / upload / sharing
+│   │   ├── cloud-config.js   # Google Apps Script Web App URL
+│   │   ├── cloud.js          # class sync client (save / load by code)
 │   │   ├── calculations.js   # student calculation checking  (Phase 3)
 │   │   ├── intervals.js      # inclusive / exclusive classes (Phase 4)
 │   │   ├── frequency.js      # frequency distribution table  (Phase 5)
@@ -60,6 +66,9 @@ biostatistics-simulator/
 │   │   └── xlsx.full.min.js  # XLSX parsing (loaded on demand)
 │   │
 │   └── images/
+│
+├── google-apps-script/
+│   └── Code.gs               # Google Sheets backend for class sync
 │
 ├── test-datasets/            # sample CSV files for trying the upload
 │   ├── sample-single.csv
@@ -138,6 +147,65 @@ Notes:
 - The project uses **relative file paths only**, so it works from any sub-path.
 - The `.nojekyll` file prevents GitHub Pages from processing the site with Jekyll.
 - All essential features run in the browser, so no server-side configuration is needed.
+  The optional **Class sync** uses a Google Apps Script Web App (see above).
+
+## Class sync with Google Sheets (optional)
+
+By default a published dataset lives in the browser that published it. **Class sync**
+stores it in a Google Sheet so students on other phones, tablets or laptops can load the
+same dataset by typing a short class code.
+
+### One-time setup
+
+1. Create a new Google Sheet (for example `BIOSTAT class data`).
+2. In the sheet, open **Extensions → Apps Script**.
+3. Replace the contents of `Code.gs` with [`google-apps-script/Code.gs`](google-apps-script/Code.gs).
+4. Recommended: open **Project Settings → Script properties** and add
+   `WRITE_KEY` with a long random phrase. This stops strangers who discover the Web App
+   URL from overwriting datasets. Enter the same key once in **Faculty → Class sync →
+   Server settings** (it is stored on that device only, never in the repository).
+5. Click **Deploy → New deployment → Web app**:
+   - **Execute as:** Me
+   - **Who has access:** Anyone
+6. Authorise the script and copy the **Web app URL** (it ends in `/exec`).
+7. Put that URL in `assets/js/cloud-config.js`:
+
+   ```js
+   window.BPS_CLOUD = {
+     endpoint: 'https://script.google.com/macros/s/AKfy.../exec',
+     writeKey: ''
+   };
+   ```
+
+   Commit and push the change. This is the URL every student device uses.
+
+### Faculty workflow
+
+1. Generate or upload a dataset and press **Publish to student workspace**.
+2. The app uploads it and shows the **class code** (the Test ID, e.g. `TEST-7K3Q9M`).
+3. The Google Sheet gets a new tab with that code as its name.
+4. Give the class code to the students (write it on the board, or use **Copy**).
+
+### Student workflow
+
+1. Open **Student**.
+2. Under **Load a class dataset**, type the class code and press **Load**.
+3. The dataset opens in the Frequency Distribution workspace with its Test ID visible.
+
+The code is not case-sensitive and the `TEST-` prefix is optional. Once loaded, the
+dataset is kept on that device like any other published dataset.
+
+### Notes and limits
+
+- The Google Sheet stays private to the faculty Google account; students only read
+  through the Web App.
+- Google Sheets allows up to **200 tabs** per spreadsheet. Each publish uses one tab, so
+  create a fresh spreadsheet each term.
+- Publishing remains available without a class sheet; in that case use **Copy shareable
+  link** to send the encrypted dataset URL.
+- If the upload fails, the dataset is still published on the faculty device and the
+  dashboard explains what to check (URL, access setting or write key).
+- Apps Script free quotas are far above normal classroom use.
 
 ## R reference scripts
 

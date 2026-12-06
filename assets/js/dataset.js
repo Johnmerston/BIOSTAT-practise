@@ -261,6 +261,7 @@
     $('btn-generate').textContent = 'Regenerate dataset';
     message($('publish-status'), '');
     hideShareBlock();
+    hideClassCode();
     renderPreview();
   }
 
@@ -543,6 +544,7 @@
 
     message($('publish-status'), '');
     hideShareBlock();
+    hideClassCode();
     renderPreview();
   }
 
@@ -611,6 +613,36 @@
 
   /* ================== PUBLISH & SHARE URL ===================== */
 
+  function showClassCode(code) {
+    var box = $('class-code-box');
+    if (!box) {
+      return;
+    }
+    $('class-code-value').textContent = code || '';
+    box.hidden = !code;
+  }
+
+  function hideClassCode() {
+    showClassCode('');
+  }
+
+  function cloudErrorMessage(error) {
+    var key = String((error && error.message) || error || '');
+    if (key === 'not_configured') {
+      return 'class sync is not configured';
+    }
+    if (key === 'unauthorized') {
+      return 'the write key is missing or wrong';
+    }
+    if (key === 'too_large') {
+      return 'the dataset is too large';
+    }
+    if (key === 'timeout' || key === 'network') {
+      return 'the sheet could not be reached';
+    }
+    return key || 'unknown error';
+  }
+
   function publish() {
     if (!staged) {
       return;
@@ -625,8 +657,42 @@
     }
 
     renderStudent(staged);
-    message($('publish-status'), 'Published to the student workspace.', 'ok');
+    var code = staged.testId;
+    showClassCode(code);
     document.dispatchEvent(new CustomEvent('bps:dataset-published', { detail: staged }));
+
+    var cloud = window.BPS && window.BPS.cloud;
+    if (cloud && typeof cloud.isConfigured === 'function' && cloud.isConfigured()) {
+      var btn = $('btn-publish');
+      btn.disabled = true;
+      message($('publish-status'),
+        'Published on this device as ' + code + '. Saving to the class sheet\u2026', 'ok');
+
+      cloud.save(staged).then(function (result) {
+        btn.disabled = false;
+        if (result && result.unconfirmed) {
+          message($('publish-status'),
+            'Published as ' + code + '. The class sheet upload could not be confirmed yet — ' +
+            'check the spreadsheet, or press Publish again.', 'warning');
+        } else {
+          message($('publish-status'),
+            'Published as ' + code + ' and saved to Google Sheets. Students open ' +
+            'Student → Load a class dataset and type this code.', 'ok');
+        }
+      }).catch(function (error) {
+        btn.disabled = false;
+        message($('publish-status'),
+          'Published on this device as ' + code + ', but Google Sheets did not accept it (' +
+          cloudErrorMessage(error) + '). Students on other devices will not see it until ' +
+          'the upload works.', 'error');
+      });
+
+      // Stay on the dashboard so the class code and upload result stay visible.
+      return;
+    }
+
+    message($('publish-status'),
+      'Published to the student workspace. Class code: ' + code + '.', 'ok');
 
     if (window.BPS) {
       if (window.BPS.openModule) {
@@ -735,15 +801,26 @@
   }
 
   function legacyCopy(text) {
+    var field = document.createElement('textarea');
+    field.value = text;
+    field.setAttribute('readonly', '');
+    field.style.position = 'fixed';
+    field.style.top = '-1000px';
+    field.style.left = '-1000px';
+    document.body.appendChild(field);
+    var copied = false;
     try {
-      var input = $('share-url');
-      input.focus();
-      input.select();
-      input.setSelectionRange(0, text.length);
-      return document.execCommand('copy');
+      field.focus();
+      field.select();
+      field.setSelectionRange(0, text.length);
+      copied = document.execCommand('copy');
     } catch (err) {
-      return false;
+      copied = false;
     }
+    if (field.parentNode) {
+      field.parentNode.removeChild(field);
+    }
+    return copied;
   }
 
   function share() {
@@ -970,6 +1047,43 @@
     });
   }
 
+  // Used by the Google Sheets loader: validate, store and open the
+  // workspace exactly as if the faculty had published on this device.
+  function applyRemote(ds, note) {
+    if (!isValidDataset(ds)) {
+      return 'invalid';
+    }
+    ensureTestId(ds);
+    var saved = saveDataset(ds);
+    renderStudent(ds);
+
+    message($('ds-load-msg'), note || ('Dataset ' + ds.testId + ' loaded.'), 'ok');
+    message($('home-msg'),
+      'Class dataset ' + ds.testId + ' loaded. Choose Student to start.', 'ok');
+
+    if (saved) {
+      try {
+        var clean = window.location.href.split('?')[0].split('#')[0] + window.location.hash;
+        window.history.replaceState(null, '', clean);
+      } catch (err) {
+        /* harmless on file:// */
+      }
+    }
+
+    document.dispatchEvent(new CustomEvent('bps:dataset-published', { detail: ds }));
+
+    if (window.BPS) {
+      if (typeof window.BPS.openModule === 'function') {
+        window.BPS.openModule('freq');
+      } else {
+        window.BPS.setMode('student');
+      }
+      window.BPS.goToStep(2);
+    }
+
+    return 'ok';
+  }
+
   /* ======================= INITIALISATION ====================== */
 
   function toggleGeneratorFields() {
@@ -995,6 +1109,34 @@
     $('btn-publish').addEventListener('click', publish);
     $('btn-share').addEventListener('click', share);
 
+    var copyCodeBtn = $('btn-copy-class-code');
+    if (copyCodeBtn) {
+      copyCodeBtn.addEventListener('click', function () {
+        var code = $('class-code-value').textContent;
+        copyText(code).then(function (copied) {
+          var label = copyCodeBtn.textContent;
+          copyCodeBtn.textContent = copied ? 'Copied' : 'Copy failed';
+          window.setTimeout(function () {
+            copyCodeBtn.textContent = label;
+          }, 1500);
+        });
+      });
+    }
+
+    var openWorkspaceBtn = $('btn-open-workspace');
+    if (openWorkspaceBtn) {
+      openWorkspaceBtn.addEventListener('click', function () {
+        if (window.BPS) {
+          if (typeof window.BPS.openModule === 'function') {
+            window.BPS.openModule('freq');
+          } else {
+            window.BPS.setMode('student');
+          }
+          window.BPS.goToStep(2);
+        }
+      });
+    }
+
     // Student view
     $('btn-ds-expand').addEventListener('click', toggleStudentExpand);
 
@@ -1014,6 +1156,7 @@
       $('preview-card').hidden = true;
       $('share-block').hidden = true;
       $('assign-block').hidden = true;
+      hideClassCode();
       $('file-input').value = '';
       message($('publish-status'), '');
       message($('gen-error'), '');
@@ -1032,6 +1175,12 @@
       renderStudent(saved);
     }
     loadFromUrl();
+  }
+
+  if (window.BPS) {
+    window.BPS.dataset = window.BPS.dataset || {};
+    window.BPS.dataset.applyRemote = applyRemote;
+    window.BPS.dataset.getCurrent = loadDataset;
   }
 
   init();
