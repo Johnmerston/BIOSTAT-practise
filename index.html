@@ -327,6 +327,25 @@
                 data-module="sem" aria-selected="false">Standard Error</button>
       </div>
 
+      <div class="practical-layout" id="practical-layout">
+        <!-- Top 20%: the published dataset, scrolled left to right -->
+        <div class="data-strip" id="data-strip" hidden aria-label="Published dataset">
+          <div class="data-strip-head">
+            <span class="test-id" id="strip-test-id" hidden></span>
+            <span class="data-strip-title" id="strip-title"></span>
+            <span class="data-strip-count" id="strip-count"></span>
+            <span class="data-strip-hint" aria-hidden="true">swipe &rarr;</span>
+          </div>
+          <div class="data-strip-scroll" id="strip-scroll" tabindex="0" role="region"
+               aria-label="Raw dataset values, scroll horizontally">
+            <table class="strip-table">
+              <tbody id="strip-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Bottom 80%: the active practical module -->
+        <div class="module-area" id="module-area">
       <div id="freq-module">
       <!-- Progress indicator -->
       <div class="progress-block">
@@ -606,6 +625,7 @@
             Export everything you have done — dataset, calculations, class intervals,
             frequency table, analysis answers with feedback, and your plots — as a single
             PDF through your browser&rsquo;s print dialog (choose &ldquo;Save as PDF&rdquo;).
+            You will be asked for your name and the Test ID is printed at the top of the report.
           </p>
           <div class="btn-row">
             <button type="button" class="btn btn-primary" id="btn-session-pdf-2">Export session as PDF</button>
@@ -685,6 +705,8 @@
         <button type="button" class="btn btn-secondary" id="btn-clear-work">Start fresh (clear my work)</button>
       </div>
       <p class="msg" id="util-msg" role="status" hidden></p>
+        </div><!-- /#module-area -->
+      </div><!-- /#practical-layout -->
     </section>
 
     <!-- =================== GRAPH GENERATOR =================== -->
@@ -954,10 +976,24 @@
 
   </main>
 
-  <!-- ======================= FOOTER ======================= -->
-  <footer class="app-footer">
-    <p>Biostatistics &middot; Runs entirely in your browser &middot; No data leaves this device</p>
-  </footer>
+  <!-- ================= PDF EXPORT DIALOG ================= -->
+  <div class="modal-overlay" id="pdf-modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pdf-modal-title">
+      <h3 id="pdf-modal-title">Export session as PDF</h3>
+      <p>Enter your name &mdash; it is printed at the top of the report so your faculty can
+         identify your work during evaluation.</p>
+      <div class="field">
+        <label for="pdf-student-name">Student name</label>
+        <input type="text" id="pdf-student-name" maxlength="60" autocomplete="name"
+               placeholder="e.g. Jane Doe">
+      </div>
+      <p class="msg" id="pdf-modal-msg" role="alert" hidden></p>
+      <div class="btn-row">
+        <button type="button" class="btn btn-secondary" id="btn-pdf-cancel">Cancel</button>
+        <button type="button" class="btn btn-primary" id="btn-pdf-generate">Generate PDF</button>
+      </div>
+    </div>
+  </div>
 
   <script src="assets/vendor/papaparse.min.js"></script>
   <script src="assets/js/app.js"></script>

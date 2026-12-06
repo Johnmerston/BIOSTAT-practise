@@ -14,6 +14,7 @@
   var DATASET_KEY = 'bps.dataset.v1';
   var CALC_KEY = 'bps.calc.v1';
   var CALC_STATE_KEY = 'bps.calcstate.v1';
+  var STUDENT_KEY = 'bps.student.v1';
 
   // Lazy lookups: #print-view sits after the script tags in index.html,
   // so it does not exist yet when this file executes.
@@ -23,6 +24,11 @@
   var btnTop = document.getElementById('btn-session-pdf');
   var btnStep = document.getElementById('btn-session-pdf-2');
   var msgEl = document.getElementById('util-msg');
+  var modalEl = document.getElementById('pdf-modal');
+  var nameInput = document.getElementById('pdf-student-name');
+  var modalMsg = document.getElementById('pdf-modal-msg');
+  var btnGenerate = document.getElementById('btn-pdf-generate');
+  var btnCancel = document.getElementById('btn-pdf-cancel');
 
   var TYPE_NAMES = {
     histogram: 'Histogram',
@@ -97,6 +103,7 @@
       source: ds.source || 'unknown',
       missing: Number(ds.missing) || 0,
       paired: Array.isArray(ds.y) && ds.y.length > 0,
+      testId: typeof ds.testId === 'string' ? ds.testId : null,
       values: values
     };
   }
@@ -346,10 +353,11 @@
 
   /* --------------------- Report assembly -------------------- */
 
-  function buildHtml() {
+  function buildHtml(studentName) {
     var ds = getDataset();
     var sections = [];
     var body = [];
+    var student = String(studentName || '').trim();
 
     body.push(sectionTitle(sections.length + 1, 'Dataset'));
     body.push(buildDatasetSection(ds));
@@ -384,28 +392,89 @@
     }
 
     var head = '<h1>Biostatistics \u2014 Session report</h1>' +
-      '<p class="pv-meta">Generated ' + esc(new Date().toLocaleString()) +
+      '<p class="pv-meta"><strong>Student:</strong> ' + esc(student || '\u2014') + '</p>' +
+      '<p class="pv-meta">' +
+      (ds && ds.testId ? '<strong>Test ID:</strong> ' + esc(ds.testId) + ' \u00b7 ' : '') +
+      'Generated ' + esc(new Date().toLocaleString()) +
       (ds ? ' \u00b7 Dataset: ' + esc(ds.title) + ' (n = ' + ds.values.length + ')' : '') +
       ' \u00b7 Sections: ' + sections.length + '</p>';
-
-    var foot = '<div class="pv-foot">Biostatistics \u00b7 Built by JM \u00b7 ' +
-      'Compiled entirely in your browser \u2014 no data left this device.</div>';
 
     if (sections.length === 1 && !ds) {
       body.push('<p>There is nothing to report yet \u2014 publish a dataset and start working.</p>');
     }
 
-    return head + body.join('') + foot;
+    return head + body.join('');
+  }
+
+  /* --------------------- Student name ----------------------- */
+
+  function loadStudentName() {
+    var saved = readJSON(STUDENT_KEY, null);
+    return saved && typeof saved.name === 'string' ? saved.name : '';
+  }
+
+  function saveStudentName(name) {
+    try {
+      window.localStorage.setItem(STUDENT_KEY, JSON.stringify({ name: name }));
+    } catch (err) {
+      /* storage unavailable — the name is still used for this export */
+    }
+  }
+
+  function openNameDialog() {
+    if (!modalEl) {
+      exportSession();
+      return;
+    }
+    if (nameInput) {
+      nameInput.value = loadStudentName();
+    }
+    setBanner(modalMsg, '');
+    modalEl.hidden = false;
+    window.setTimeout(function () {
+      if (nameInput) {
+        nameInput.focus();
+        nameInput.select();
+      }
+    }, 30);
+  }
+
+  function closeNameDialog() {
+    if (modalEl) {
+      modalEl.hidden = true;
+    }
+    setBanner(modalMsg, '');
+  }
+
+  function confirmExport() {
+    var name = nameInput ? nameInput.value.trim() : '';
+    if (!name) {
+      setBanner(modalMsg, 'Enter your name before generating the report.', 'error');
+      if (nameInput) {
+        nameInput.focus();
+      }
+      return;
+    }
+    saveStudentName(name);
+    closeNameDialog();
+    exportSession(name);
   }
 
   /* ------------------------ Export -------------------------- */
 
-  function exportSession() {
+  function exportSession(studentName) {
     var printView = printViewEl();
     if (!printView) {
       return;
     }
-    printView.innerHTML = buildHtml();
+    var name = String(studentName || loadStudentName() || '').trim();
+    if (!name) {
+      // Name is required on the report — ask for it first.
+      openNameDialog();
+      return;
+    }
+
+    printView.innerHTML = buildHtml(name);
     printView.setAttribute('aria-hidden', 'false');
 
     setBanner(msgEl,
@@ -431,11 +500,37 @@
 
   function init() {
     if (btnTop) {
-      btnTop.addEventListener('click', exportSession);
+      btnTop.addEventListener('click', openNameDialog);
     }
     if (btnStep) {
-      btnStep.addEventListener('click', exportSession);
+      btnStep.addEventListener('click', openNameDialog);
     }
+    if (btnGenerate) {
+      btnGenerate.addEventListener('click', confirmExport);
+    }
+    if (btnCancel) {
+      btnCancel.addEventListener('click', closeNameDialog);
+    }
+    if (modalEl) {
+      modalEl.addEventListener('click', function (event) {
+        if (event.target === modalEl) {
+          closeNameDialog();
+        }
+      });
+    }
+    if (nameInput) {
+      nameInput.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          confirmExport();
+        }
+      });
+    }
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && modalEl && !modalEl.hidden) {
+        closeNameDialog();
+      }
+    });
 
     window.BPS = window.BPS || {};
     window.BPS.pdf = {

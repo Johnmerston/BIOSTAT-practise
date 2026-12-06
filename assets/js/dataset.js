@@ -144,6 +144,41 @@
     }
   }
 
+  /* ------------------------ Test ID -------------------------- */
+
+  // Every published test set carries a short, human-readable ID
+  // (e.g. TEST-7K3Q9M) so students and faculty can confirm they
+  // are working on the same practical. Ambiguous characters
+  // (0/O, 1/I) are left out of the alphabet.
+  function makeTestId() {
+    var alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    var id = '';
+    var i;
+    var cryptoObj = window.crypto || window.msCrypto;
+    if (cryptoObj && typeof cryptoObj.getRandomValues === 'function') {
+      var buf = new Uint8Array(6);
+      cryptoObj.getRandomValues(buf);
+      for (i = 0; i < buf.length; i++) {
+        id += alphabet.charAt(buf[i] % alphabet.length);
+      }
+    } else {
+      for (i = 0; i < 6; i++) {
+        id += alphabet.charAt(Math.floor(Math.random() * alphabet.length));
+      }
+    }
+    return 'TEST-' + id;
+  }
+
+  function ensureTestId(ds) {
+    if (!ds || typeof ds !== 'object') {
+      return ds;
+    }
+    if (typeof ds.testId !== 'string' || !/^TEST-[A-Z0-9]{4,12}$/.test(ds.testId)) {
+      ds.testId = makeTestId();
+    }
+    return ds;
+  }
+
   /* ================== FACULTY DATASET GENERATOR ============== */
 
   function readGeneratorConfig() {
@@ -219,7 +254,8 @@
       x: x,
       y: y,
       missing: 0,
-      source: 'generated'
+      source: 'generated',
+      testId: makeTestId()
     };
 
     $('btn-generate').textContent = 'Regenerate dataset';
@@ -501,7 +537,8 @@
       x: x,
       y: y,
       missing: missing,
-      source: 'uploaded'
+      source: 'uploaded',
+      testId: makeTestId()
     };
 
     message($('publish-status'), '');
@@ -578,6 +615,7 @@
     if (!staged) {
       return;
     }
+    ensureTestId(staged);
     var saved = saveDataset(staged);
     if (!saved) {
       message($('publish-status'),
@@ -734,6 +772,51 @@
 
   /* =================== STUDENT DATASET VIEW =================== */
 
+  // Top-of-workspace raw data strip: every observation in a single
+  // row, scrolled left to right, with the Test ID always in view.
+  function renderStrip(ds) {
+    var strip = $('data-strip');
+    if (!strip) {
+      return;
+    }
+    if (!ds) {
+      strip.hidden = true;
+      return;
+    }
+
+    var idEl = $('strip-test-id');
+    if (ds.testId) {
+      idEl.textContent = ds.testId;
+      idEl.hidden = false;
+    } else {
+      idEl.hidden = true;
+    }
+    $('strip-title').textContent = ds.title;
+    $('strip-count').textContent = 'n = ' + ds.x.length;
+
+    var limit = Math.min(ds.x.length, 5000);
+    var cells = '';
+    var i;
+    for (i = 0; i < limit; i++) {
+      cells += '<td>' + escapeHtml(formatValue(ds.x[i], ds.decimals)) + '</td>';
+    }
+    var rows = '<tr><th scope="row" class="strip-label">' + escapeHtml(ds.xName) + '</th>' +
+      cells + '</tr>';
+
+    if (ds.y) {
+      var yCells = '';
+      for (i = 0; i < limit; i++) {
+        yCells += '<td>' + escapeHtml(formatValue(ds.y[i], ds.decimals)) + '</td>';
+      }
+      rows += '<tr><th scope="row" class="strip-label">' + escapeHtml(ds.yName) + '</th>' +
+        yCells + '</tr>';
+    }
+
+    $('strip-body').innerHTML = rows;
+    $('strip-scroll').scrollLeft = 0;
+    strip.hidden = false;
+  }
+
   function renderStudent(ds) {
     var block = $('student-dataset');
     var empty = $('ds-empty');
@@ -741,12 +824,15 @@
     if (!ds || !isValidDataset(ds)) {
       block.hidden = true;
       empty.hidden = false;
+      renderStrip(null);
       return;
     }
 
     empty.hidden = true;
     block.hidden = false;
     message($('ds-load-msg'), '');
+
+    renderStrip(ds);
 
     $('ds-badge').textContent = typeLabel(ds.type);
     $('ds-count').textContent = ds.x.length + ' observation' + (ds.x.length === 1 ? '' : 's');
@@ -757,6 +843,9 @@
       vars += ' \u00b7 Y: ' + ds.yName;
     }
     vars += ' \u00b7 values shown to ' + (ds.decimals || 0) + ' decimal place' + (ds.decimals === 1 ? '' : 's');
+    if (ds.testId) {
+      vars += ' \u00b7 Test ID: ' + ds.testId;
+    }
     $('ds-vars').textContent = vars;
 
     var thead = '<tr><th scope="col">#</th><th scope="col">' + escapeHtml(ds.xName) + '</th>';
@@ -831,6 +920,7 @@
         return;
       }
 
+      ensureTestId(ds);
       var saved = saveDataset(ds);
       renderStudent(ds);
       message($('ds-load-msg'), 'Dataset loaded from a shared link.', 'ok');
@@ -910,6 +1000,8 @@
     // Restore any previously published dataset, then honour shared links
     var saved = loadDataset();
     if (isValidDataset(saved)) {
+      ensureTestId(saved);
+      saveDataset(saved);   // persist an ID added to a pre-existing dataset
       renderStudent(saved);
     }
     loadFromUrl();

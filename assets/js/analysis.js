@@ -1225,6 +1225,15 @@
       renderModule();
     }
     if (!opts || !opts.silent) {
+      // Each module behaves like its own window: the active pane
+      // scrolls back to the top of that module, not the whole page.
+      var area = document.getElementById('module-area');
+      if (area) {
+        area.scrollTop = 0;
+        window.requestAnimationFrame(function () {
+          area.scrollTop = 0;
+        });
+      }
       window.scrollTo(0, 0);
     }
   }

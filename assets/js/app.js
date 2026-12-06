@@ -69,6 +69,21 @@
     writeJSON(SESSION_KEY, { mode: state.mode, step: state.step });
   }
 
+  /* ---------------- Practical layout sizing ---------------- */
+  // The student workspace behaves like its own window: the raw-data
+  // strip takes the top ~20% and the active module the bottom ~80%.
+  // Size it to the viewport so each module opens as its own screen.
+
+  function fitPracticalLayout() {
+    var layout = document.getElementById('practical-layout');
+    if (!layout) {
+      return;
+    }
+    var docTop = layout.getBoundingClientRect().top + window.pageYOffset;
+    var available = window.innerHeight - docTop - 14;
+    layout.style.height = Math.max(400, Math.round(available)) + 'px';
+  }
+
   /* ------------------------ Mode switch ----------------------- */
 
   function setMode(mode, opts) {
@@ -82,6 +97,10 @@
         panels[key].hidden = key !== mode;
       }
     });
+
+    if (mode === 'student') {
+      fitPracticalLayout();
+    }
 
     modeButtons.forEach(function (btn) {
       var active = btn.getAttribute('data-mode') === mode;
@@ -245,6 +264,8 @@
     state.mode = savedSession.mode;
   }
   setMode(state.mode, { silent: true });
+
+  window.addEventListener('resize', fitPracticalLayout);
 
   var startStep = savedSession && Number(savedSession.step);
   goToStep(startStep >= 1 && startStep <= totalSteps ? startStep : 1, { silent: true });
