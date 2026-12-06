@@ -1,6 +1,7 @@
 /* =========================================================
    Biostatistics Practical Simulator — application core
-   Section switching, student stepper, session persistence
+   Home navigation, full-page Faculty/Student views, student
+   module navigation, stepper and session persistence
    ========================================================= */
 
 (function () {
@@ -24,12 +25,20 @@
 
   var modeButtons = Array.prototype.slice.call(document.querySelectorAll('[data-mode]'));
   var modeTargets = Array.prototype.slice.call(document.querySelectorAll('[data-mode-target]'));
+  var openModuleButtons =
+    Array.prototype.slice.call(document.querySelectorAll('[data-open-module]'));
 
   var panels = {
+    home: document.getElementById('home-panel'),
     faculty: document.getElementById('faculty-panel'),
     student: document.getElementById('student-panel'),
     graph: document.getElementById('graph-panel')
   };
+
+  var studentMenu = document.getElementById('student-menu');
+  var studentWorkspace = document.getElementById('student-workspace');
+  var workspaceTitle = document.getElementById('workspace-title');
+  var backModulesBtn = document.getElementById('btn-back-modules');
 
   var stepButtons = Array.prototype.slice.call(document.querySelectorAll('[data-step]'));
   var stepPanels = Array.prototype.slice.call(document.querySelectorAll('[data-step-panel]'));
@@ -44,7 +53,7 @@
 
   var totalSteps = stepPanels.length;
 
-  var state = { mode: 'student', step: 1 };
+  var state = { mode: 'home', step: 1, studentView: 'menu' };
 
   /* ---------------------- Session storage --------------------- */
 
@@ -66,7 +75,11 @@
   }
 
   function saveSession() {
-    writeJSON(SESSION_KEY, { mode: state.mode, step: state.step });
+    writeJSON(SESSION_KEY, {
+      mode: state.mode,
+      step: state.step,
+      studentView: state.studentView
+    });
   }
 
   /* ---------------- Practical layout sizing ---------------- */
@@ -76,19 +89,68 @@
 
   function fitPracticalLayout() {
     var layout = document.getElementById('practical-layout');
-    if (!layout) {
+    if (!layout || !layout.offsetParent) {
       return;
     }
-    var docTop = layout.getBoundingClientRect().top + window.pageYOffset;
-    var available = window.innerHeight - docTop - 14;
+    var rect = layout.getBoundingClientRect();
+    // Leave room for the container's bottom padding so the workspace
+    // fills the viewport without forcing an outer page scroll.
+    var available = window.innerHeight - rect.top - 40;
     layout.style.height = Math.max(400, Math.round(available)) + 'px';
+  }
+
+  /* -------------------- Student views ---------------------- */
+
+  function showStudentView(view) {
+    state.studentView = view === 'menu' ? 'menu' : 'workspace';
+    if (studentMenu) {
+      studentMenu.hidden = state.studentView !== 'menu';
+    }
+    if (studentWorkspace) {
+      studentWorkspace.hidden = state.studentView !== 'workspace';
+    }
+    if (state.studentView === 'workspace') {
+      window.requestAnimationFrame(fitPracticalLayout);
+    }
+  }
+
+  function moduleTitle(id) {
+    var btn = document.querySelector('[data-open-module="' + id + '"]');
+    return btn ? (btn.getAttribute('data-module-title') || '') : '';
+  }
+
+  function openStudentMenu() {
+    setMode('student', { view: 'menu' });
+  }
+
+  function openModule(id) {
+    setMode('student', { view: 'workspace' });
+
+    var activeId = id;
+    if (window.BPS && window.BPS.analysis &&
+        typeof window.BPS.analysis.setModule === 'function') {
+      window.BPS.analysis.setModule(id);
+      // A module disabled by faculty falls back to the frequency
+      // distribution — reflect whichever module is actually active.
+      if (typeof window.BPS.analysis.getState === 'function') {
+        var analysisState = window.BPS.analysis.getState();
+        if (analysisState && analysisState.active) {
+          activeId = analysisState.active;
+        }
+      }
+    }
+
+    if (workspaceTitle) {
+      workspaceTitle.textContent = moduleTitle(activeId) || 'Student workspace';
+    }
+    window.requestAnimationFrame(fitPracticalLayout);
   }
 
   /* ------------------------ Mode switch ----------------------- */
 
   function setMode(mode, opts) {
     if (!panels[mode]) {
-      mode = 'student';
+      mode = 'home';
     }
     state.mode = mode;
 
@@ -99,14 +161,9 @@
     });
 
     if (mode === 'student') {
-      fitPracticalLayout();
+      var view = opts && opts.view ? opts.view : state.studentView;
+      showStudentView(view);
     }
-
-    modeButtons.forEach(function (btn) {
-      var active = btn.getAttribute('data-mode') === mode;
-      btn.setAttribute('aria-selected', active ? 'true' : 'false');
-      btn.tabIndex = active ? 0 : -1;
-    });
 
     if (!opts || !opts.silent) {
       window.scrollTo(0, 0);
@@ -196,22 +253,9 @@
 
   modeButtons.forEach(function (btn) {
     btn.addEventListener('click', function () {
-      setMode(btn.getAttribute('data-mode'));
-    });
-
-    btn.addEventListener('keydown', function (event) {
-      var index = modeButtons.indexOf(btn);
-      var next = null;
-      if (event.key === 'ArrowRight') {
-        next = modeButtons[(index + 1) % modeButtons.length];
-      } else if (event.key === 'ArrowLeft') {
-        next = modeButtons[(index - 1 + modeButtons.length) % modeButtons.length];
-      }
-      if (next) {
-        event.preventDefault();
-        next.focus();
-        setMode(next.getAttribute('data-mode'));
-      }
+      setMode(btn.getAttribute('data-mode'), {
+        view: btn.getAttribute('data-mode-view') || undefined
+      });
     });
   });
 
@@ -220,6 +264,16 @@
       setMode(btn.getAttribute('data-mode-target'));
     });
   });
+
+  openModuleButtons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      openModule(btn.getAttribute('data-open-module'));
+    });
+  });
+
+  if (backModulesBtn) {
+    backModulesBtn.addEventListener('click', openStudentMenu);
+  }
 
   stepButtons.forEach(function (btn) {
     btn.addEventListener('click', function () {
@@ -259,24 +313,30 @@
     }
   });
 
+  // The site always opens on the Home page. Saved work (dataset,
+  // answers and the current step) is kept, but the landing screen
+  // is the two-option home.
   var savedSession = readJSON(SESSION_KEY);
-  if (savedSession && panels[savedSession.mode]) {
-    state.mode = savedSession.mode;
+  var startStep = savedSession && Number(savedSession.step);
+  if (startStep >= 1 && startStep <= totalSteps) {
+    state.step = startStep;
   }
-  setMode(state.mode, { silent: true });
+
+  setMode('home', { silent: true });
+  goToStep(state.step, { silent: true });
 
   window.addEventListener('resize', fitPracticalLayout);
-
-  var startStep = savedSession && Number(savedSession.step);
-  goToStep(startStep >= 1 && startStep <= totalSteps ? startStep : 1, { silent: true });
+  window.addEventListener('orientationchange', fitPracticalLayout);
 
   /* ------------------- Shared module API ---------------------- */
 
   window.BPS = {
     setMode: setMode,
+    openStudentMenu: openStudentMenu,
+    openModule: openModule,
     goToStep: goToStep,
     getState: function () {
-      return { mode: state.mode, step: state.step };
+      return { mode: state.mode, step: state.step, studentView: state.studentView };
     },
     readJSON: readJSON,
     writeJSON: writeJSON

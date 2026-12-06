@@ -10,33 +10,46 @@
 </head>
 <body>
 
-  <!-- ======================= HEADER ======================= -->
-  <header class="app-header">
-    <div class="container header-inner">
-      <div class="brand">
-        <h1>Biostatistics</h1>
-        <p>Built by JM</p>
-      </div>
-
-      <nav class="mode-switch" role="tablist" aria-label="Primary sections">
-        <button type="button" class="mode-btn" role="tab" id="tab-faculty"
-                aria-controls="faculty-panel" aria-selected="false" tabindex="-1"
-                data-mode="faculty">Faculty</button>
-        <button type="button" class="mode-btn" role="tab" id="tab-student"
-                aria-controls="student-panel" aria-selected="true"
-                data-mode="student">Student</button>
-        <button type="button" class="mode-btn" role="tab" id="tab-graph"
-                aria-controls="graph-panel" aria-selected="false" tabindex="-1"
-                data-mode="graph">Graphs</button>
-      </nav>
-    </div>
-  </header>
-
   <main class="container">
 
+    <!-- ======================== HOME ======================== -->
+    <section class="app-panel home-panel" id="home-panel" aria-label="Home" tabindex="-1">
+      <div class="home-hero">
+        <p class="home-kicker">Biostatistics</p>
+        <h1 class="home-title">Practical exercises</h1>
+        <p class="home-sub">Built by JM</p>
+        <p class="home-lead">Choose how you want to use the app.</p>
+
+        <div class="home-options">
+          <button type="button" class="home-option" data-mode="faculty">
+            <span class="home-option-icon" aria-hidden="true">&#127979;</span>
+            <span class="home-option-text">
+              <strong>Faculty</strong>
+              <span>Prepare, publish and configure practical exercises.</span>
+            </span>
+            <span class="home-option-arrow" aria-hidden="true">&rarr;</span>
+          </button>
+
+          <button type="button" class="home-option" data-mode="student" data-mode-view="menu">
+            <span class="home-option-icon" aria-hidden="true">&#127891;</span>
+            <span class="home-option-text">
+              <strong>Student</strong>
+              <span>Work through the frequency distribution and Unit I modules.</span>
+            </span>
+            <span class="home-option-arrow" aria-hidden="true">&rarr;</span>
+          </button>
+        </div>
+
+        <p class="msg" id="home-msg" role="status" hidden></p>
+      </div>
+    </section>
+
     <!-- =================== FACULTY DASHBOARD =================== -->
-    <section class="app-panel" id="faculty-panel" role="tabpanel"
-             aria-labelledby="tab-faculty" tabindex="-1" hidden>
+    <section class="app-panel" id="faculty-panel" aria-label="Faculty dashboard" tabindex="-1" hidden>
+      <div class="page-bar">
+        <button type="button" class="btn btn-ghost" data-mode="home">&larr; Home</button>
+        <span class="page-bar-title">Faculty</span>
+      </div>
       <h2 class="section-title">Faculty Dashboard</h2>
       <p class="section-lead">
         Prepare and configure practical exercises for your class. This dashboard is
@@ -47,7 +60,7 @@
       <div class="card faculty-lock" id="faculty-lock">
         <h3>Faculty access</h3>
         <p>Enter the faculty password to open the dashboard. The student workspace
-           and graphs stay available to everyone.</p>
+           stays available to everyone.</p>
         <div class="field">
           <label for="faculty-password">Password</label>
           <input type="password" id="faculty-password" maxlength="64"
@@ -309,23 +322,83 @@
     </section>
 
     <!-- =================== STUDENT WORKSPACE =================== -->
-    <section class="app-panel" id="student-panel" role="tabpanel"
-             aria-labelledby="tab-student" tabindex="-1">
-      <h2 class="section-title">Student Workspace</h2>
-
-      <!-- Practical module switcher -->
-      <div class="module-bar" id="module-bar" role="tablist" aria-label="Practical modules">
-        <button type="button" class="module-btn is-active" role="tab"
-                data-module="freq" aria-selected="true">Frequency Distribution</button>
-        <button type="button" class="module-btn" role="tab"
-                data-module="ct" aria-selected="false">Central Tendency</button>
-        <button type="button" class="module-btn" role="tab"
-                data-module="disp" aria-selected="false">Dispersion</button>
-        <button type="button" class="module-btn" role="tab"
-                data-module="cv" aria-selected="false">Coefficient of Variation</button>
-        <button type="button" class="module-btn" role="tab"
-                data-module="sem" aria-selected="false">Standard Error</button>
+    <section class="app-panel" id="student-panel" aria-label="Student workspace" tabindex="-1" hidden>
+      <div class="page-bar">
+        <button type="button" class="btn btn-ghost" data-mode="home">&larr; Home</button>
+        <span class="page-bar-title">Student</span>
       </div>
+
+      <!-- Module menu: every practical opens as its own working page -->
+      <div class="student-menu" id="student-menu">
+        <h2 class="section-title">Choose a module</h2>
+        <p class="section-lead">
+          Start with the frequency distribution, then work through the Unit I analysis modules.
+        </p>
+
+        <div class="menu-dataset" id="menu-dataset" hidden>
+          <span class="test-id" id="menu-test-id"></span>
+          <span id="menu-dataset-meta"></span>
+        </div>
+
+        <div class="module-list" id="module-list">
+          <button type="button" class="module-card is-active" data-open-module="freq"
+                  data-module="freq" data-module-title="Frequency Distribution">
+            <span class="module-num">01</span>
+            <span class="module-card-text">
+              <strong>Frequency Distribution</strong>
+              <span>Class intervals, frequency table and graphs</span>
+            </span>
+            <span class="module-card-arrow" aria-hidden="true">&rarr;</span>
+          </button>
+
+          <button type="button" class="module-card" data-open-module="ct"
+                  data-module="ct" data-module-title="Central Tendency">
+            <span class="module-num">02</span>
+            <span class="module-card-text">
+              <strong>Central Tendency</strong>
+              <span>Mean, median and mode</span>
+            </span>
+            <span class="module-card-arrow" aria-hidden="true">&rarr;</span>
+          </button>
+
+          <button type="button" class="module-card" data-open-module="disp"
+                  data-module="disp" data-module-title="Dispersion">
+            <span class="module-num">03</span>
+            <span class="module-card-text">
+              <strong>Dispersion</strong>
+              <span>Range, variance and standard deviation</span>
+            </span>
+            <span class="module-card-arrow" aria-hidden="true">&rarr;</span>
+          </button>
+
+          <button type="button" class="module-card" data-open-module="cv"
+                  data-module="cv" data-module-title="Coefficient of Variation">
+            <span class="module-num">04</span>
+            <span class="module-card-text">
+              <strong>Coefficient of Variation</strong>
+              <span>Relative variability and interpretation</span>
+            </span>
+            <span class="module-card-arrow" aria-hidden="true">&rarr;</span>
+          </button>
+
+          <button type="button" class="module-card" data-open-module="sem"
+                  data-module="sem" data-module-title="Standard Error">
+            <span class="module-num">05</span>
+            <span class="module-card-text">
+              <strong>Standard Error</strong>
+              <span>Standard error of the mean</span>
+            </span>
+            <span class="module-card-arrow" aria-hidden="true">&rarr;</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Active module: top 20% raw data, bottom 80% working area -->
+      <div class="student-workspace" id="student-workspace" hidden>
+        <div class="workspace-bar">
+          <button type="button" class="btn btn-ghost" id="btn-back-modules">&larr; All modules</button>
+          <span class="workspace-title" id="workspace-title">Frequency Distribution</span>
+        </div>
 
       <div class="practical-layout" id="practical-layout">
         <!-- Top 20%: the published dataset, scrolled left to right -->
@@ -707,11 +780,17 @@
       <p class="msg" id="util-msg" role="status" hidden></p>
         </div><!-- /#module-area -->
       </div><!-- /#practical-layout -->
+      </div><!-- /#student-workspace -->
     </section>
 
     <!-- =================== GRAPH GENERATOR =================== -->
-    <section class="app-panel" id="graph-panel" role="tabpanel"
-             aria-labelledby="tab-graph" tabindex="-1" hidden>
+    <section class="app-panel" id="graph-panel" aria-label="Graph generator" tabindex="-1" hidden>
+      <div class="page-bar">
+        <button type="button" class="btn btn-ghost" data-mode-target="student">
+          &larr; Frequency Distribution
+        </button>
+        <span class="page-bar-title">Graphs</span>
+      </div>
       <h2 class="section-title">Graph Generator</h2>
       <p class="section-lead">
         Choose the graph type that suits your frequency distribution. Every graph is drawn
@@ -968,7 +1047,7 @@
         <div class="panel-actions">
           <button type="button" class="btn btn-primary" id="gc-export">Export PNG</button>
           <button type="button" class="btn btn-secondary" id="gc-reset">Reset appearance</button>
-          <button type="button" class="btn btn-secondary" data-mode-target="student">Back to student workspace</button>
+          <button type="button" class="btn btn-secondary" data-mode-target="student">Back to frequency distribution</button>
         </div>
         <div class="msg" id="gc-export-msg" data-kind="ok" hidden></div>
       </div>

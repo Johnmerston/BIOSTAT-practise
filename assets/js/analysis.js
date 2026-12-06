@@ -1210,7 +1210,6 @@
     moduleButtons.forEach(function (btn) {
       var active = btn.getAttribute('data-module') === id;
       btn.classList.toggle('is-active', active);
-      btn.setAttribute('aria-selected', active ? 'true' : 'false');
     });
 
     var isFreq = id === 'freq';
@@ -1630,11 +1629,9 @@
   /* ------------------------- Events ------------------------ */
 
   function bindEvents() {
-    moduleButtons.forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        setModule(btn.getAttribute('data-module'));
-      });
-    });
+    // Module cards are opened by app.js (openModule), which then asks
+    // analysis.setModule to render the chosen module. Keeping the
+    // navigation in one place avoids opening the same module twice.
 
     sourceRadios.forEach(function (radio) {
       radio.addEventListener('change', function () {
@@ -1753,8 +1750,11 @@
       var flash = window.sessionStorage.getItem('bps.flash.v1');
       if (flash === 'work-cleared') {
         window.sessionStorage.removeItem('bps.flash.v1');
-        setBanner(utilMsg,
-          'Your work has been cleared. The published dataset and faculty settings were kept.', 'ok');
+        var cleared = 'Your work has been cleared. The published dataset and ' +
+          'faculty settings were kept.';
+        setBanner(utilMsg, cleared, 'ok');
+        // The site reloads onto the Home page, so show the message there too.
+        setBanner(document.getElementById('home-msg'), cleared, 'ok');
       }
     } catch (err) {
       /* ignore */

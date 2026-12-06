@@ -629,7 +629,11 @@
     document.dispatchEvent(new CustomEvent('bps:dataset-published', { detail: staged }));
 
     if (window.BPS) {
-      window.BPS.setMode('student');
+      if (window.BPS.openModule) {
+        window.BPS.openModule('freq');
+      } else {
+        window.BPS.setMode('student');
+      }
       window.BPS.goToStep(2);
     }
   }
@@ -817,6 +821,28 @@
     strip.hidden = false;
   }
 
+  // Compact dataset summary on the student module menu so the Test ID
+  // is visible before a module is opened.
+  function renderMenuDataset(ds) {
+    var wrap = $('menu-dataset');
+    if (!wrap) {
+      return;
+    }
+    if (!ds) {
+      wrap.hidden = true;
+      return;
+    }
+    var idEl = $('menu-test-id');
+    if (ds.testId) {
+      idEl.textContent = ds.testId;
+      idEl.hidden = false;
+    } else {
+      idEl.hidden = true;
+    }
+    $('menu-dataset-meta').textContent = ds.title + ' \u00b7 n = ' + ds.x.length;
+    wrap.hidden = false;
+  }
+
   function renderStudent(ds) {
     var block = $('student-dataset');
     var empty = $('ds-empty');
@@ -825,6 +851,7 @@
       block.hidden = true;
       empty.hidden = false;
       renderStrip(null);
+      renderMenuDataset(null);
       return;
     }
 
@@ -833,6 +860,7 @@
     message($('ds-load-msg'), '');
 
     renderStrip(ds);
+    renderMenuDataset(ds);
 
     $('ds-badge').textContent = typeLabel(ds.type);
     $('ds-count').textContent = ds.x.length + ' observation' + (ds.x.length === 1 ? '' : 's');
@@ -936,10 +964,9 @@
       }
 
       document.dispatchEvent(new CustomEvent('bps:dataset-published', { detail: ds }));
-      if (window.BPS) {
-        window.BPS.setMode('student');
-        window.BPS.goToStep(2);
-      }
+      // The site always opens on Home; the shared dataset is stored and
+      // ready, and the student opens Student when they want to start.
+      message($('home-msg'), 'Dataset received from your faculty. Choose Student to start.', 'ok');
     });
   }
 
