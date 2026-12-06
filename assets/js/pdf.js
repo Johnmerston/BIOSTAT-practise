@@ -233,8 +233,9 @@
               fmt(expected.k) + '.'),
         (cfg.expectedH !== null && cfg.expectedH !== undefined
           ? 'h = ' + fmt(expected.h) + ' (faculty override).'
-          : 'h = ceil(R \u00f7 K) = ceil(' + fmt(expected.R) + ' \u00f7 ' + fmt(expected.k) +
-              ') = ' + fmt(expected.h) + '.')
+          : 'h = R \u00f7 K = ' + fmt(expected.R) + ' \u00f7 ' + fmt(expected.k) +
+              ' = ' + fmt(Number((expected.R / expected.k).toFixed(4))) +
+              ', rounded up to ' + fmt(expected.h) + '.')
       ];
       html += '<div class="step-group"><h5>How the expected values are found</h5><ol>' +
         lines.map(function (line, i) {
