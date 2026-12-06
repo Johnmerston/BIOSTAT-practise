@@ -10,6 +10,7 @@
   var SESSION_KEY = 'bps.session.v1';
   var CALC_KEY = 'bps.calc.v1';
   var PREFS_KEY = 'bps.prefs.v1';
+  var VIEW_KEY = 'bps.view.v1';
 
   var STEP_NAMES = [
     'Home',
@@ -27,6 +28,8 @@
   var modeTargets = Array.prototype.slice.call(document.querySelectorAll('[data-mode-target]'));
   var openModuleButtons =
     Array.prototype.slice.call(document.querySelectorAll('[data-open-module]'));
+  var viewButtons =
+    Array.prototype.slice.call(document.querySelectorAll('[data-view-mode]'));
 
   var panels = {
     home: document.getElementById('home-panel'),
@@ -144,6 +147,41 @@
       workspaceTitle.textContent = moduleTitle(activeId) || 'Student workspace';
     }
     window.requestAnimationFrame(fitPracticalLayout);
+  }
+
+  /* ------------------- Mobile / desktop view ------------------ */
+
+  function savedView() {
+    try {
+      return window.localStorage.getItem(VIEW_KEY) === 'desktop' ? 'desktop' : 'mobile';
+    } catch (err) {
+      return 'mobile';
+    }
+  }
+
+  function markViewButtons() {
+    var current = savedView();
+    viewButtons.forEach(function (btn) {
+      var active = btn.getAttribute('data-view-mode') === current;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+  }
+
+  function chooseView(view) {
+    var target = view === 'desktop' ? 'desktop' : 'mobile';
+    if (target === savedView()) {
+      return;
+    }
+    try {
+      window.localStorage.setItem(VIEW_KEY, target);
+    } catch (err) {
+      /* storage unavailable — the switch simply does nothing */
+      return;
+    }
+    // The viewport is applied before layout, so reload the clean URL.
+    // Saved work and the chosen module are kept.
+    window.location.replace(window.location.pathname + window.location.hash);
   }
 
   /* ------------------------ Mode switch ----------------------- */
@@ -271,6 +309,12 @@
     });
   });
 
+  viewButtons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      chooseView(btn.getAttribute('data-view-mode'));
+    });
+  });
+
   if (backModulesBtn) {
     backModulesBtn.addEventListener('click', openStudentMenu);
   }
@@ -324,6 +368,7 @@
 
   setMode('home', { silent: true });
   goToStep(state.step, { silent: true });
+  markViewButtons();
 
   window.addEventListener('resize', fitPracticalLayout);
   window.addEventListener('orientationchange', fitPracticalLayout);

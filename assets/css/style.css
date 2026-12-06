@@ -78,7 +78,7 @@ a {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1.5rem 0;
+  padding: 1.5rem 0 4.5rem;
 }
 
 .home-hero {
@@ -179,6 +179,69 @@ a {
   color: var(--primary);
   font-size: 1.25rem;
   font-weight: 700;
+}
+
+/* ------------------ Mobile / desktop view ------------------ */
+
+.view-switch {
+  position: fixed;
+  right: 0.9rem;
+  bottom: calc(0.9rem + env(safe-area-inset-bottom, 0px));
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.22rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-size: 0.75rem;
+}
+
+.view-switch-label {
+  padding: 0 0.35em;
+  color: var(--ink-soft);
+  font-size: 0.92em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.view-switch-btn {
+  min-height: 2.45em;
+  padding: 0.3em 0.7em;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 1em;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.view-switch-btn.is-active {
+  background: var(--primary);
+  color: #fff;
+}
+
+/* In desktop view a phone lays out a 1024px page and zooms the whole
+   canvas out. Scale the switch back up so it stays easy to tap. */
+html.view-phone[data-view="desktop"] .view-switch,
+html.view-touch[data-view="desktop"] .view-switch {
+  right: 2rem;
+  bottom: calc(2.4rem + env(safe-area-inset-bottom, 0px));
+  font-size: 2.1rem;
+}
+
+@media print {
+  .view-switch {
+    display: none !important;
+  }
 }
 
 /* ------------------- Page navigation bar ----------------- */

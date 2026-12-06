@@ -2,11 +2,36 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" id="viewport-meta" content="width=device-width, initial-scale=1">
+  <script>
+    // Apply the saved layout choice before the page is laid out. Switching
+    // after load does not re-apply the viewport on iOS, so the toggle stores
+    // the choice and reloads.
+    (function () {
+      var root = document.documentElement;
+      try {
+        if (navigator.maxTouchPoints > 0) {
+          root.className += ' view-touch';
+        }
+        if (window.screen && window.screen.width < 700) {
+          root.className += ' view-phone';
+        }
+        if (window.localStorage.getItem('bps.view.v1') === 'desktop') {
+          root.setAttribute('data-view', 'desktop');
+          var meta = document.getElementById('viewport-meta');
+          if (meta) {
+            meta.setAttribute('content', 'width=1024');
+          }
+        }
+      } catch (err) {
+        /* storage unavailable — stay on the mobile view */
+      }
+    })();
+  </script>
   <meta name="description" content="Interactive biostatistics practical exercises: frequency distribution, graphs and Unit I statistical analyses.">
   <meta name="color-scheme" content="light">
   <title>Biostatistics</title>
-  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261206-1">
 </head>
 <body>
 
@@ -34,13 +59,21 @@
             <span class="home-option-icon" aria-hidden="true">&#127891;</span>
             <span class="home-option-text">
               <strong>Student</strong>
-              <span>Work through the frequency distribution and Unit I modules.</span>
+              <span>Explore Modules and Practice.</span>
             </span>
             <span class="home-option-arrow" aria-hidden="true">&rarr;</span>
           </button>
         </div>
 
         <p class="msg" id="home-msg" role="status" hidden></p>
+      </div>
+
+      <div class="view-switch" role="group" aria-label="Layout view">
+        <span class="view-switch-label" aria-hidden="true">View</span>
+        <button type="button" class="view-switch-btn" data-view-mode="mobile"
+                aria-pressed="true">Mobile</button>
+        <button type="button" class="view-switch-btn" data-view-mode="desktop"
+                aria-pressed="false">Desktop</button>
       </div>
     </section>
 
@@ -1074,18 +1107,18 @@
     </div>
   </div>
 
-  <script src="assets/vendor/papaparse.min.js"></script>
-  <script src="assets/js/app.js"></script>
-  <script src="assets/js/dataset.js"></script>
-  <script src="assets/js/calculations.js"></script>
-  <script src="assets/js/intervals.js"></script>
-  <script src="assets/js/frequency.js"></script>
-  <script src="assets/js/charts.js"></script>
-  <script src="assets/js/graphs.js"></script>
-  <script src="assets/js/export.js"></script>
-  <script src="assets/js/faculty.js"></script>
-  <script src="assets/js/analysis.js"></script>
-  <script src="assets/js/pdf.js"></script>
+  <script src="assets/vendor/papaparse.min.js?v=20261206-1"></script>
+  <script src="assets/js/app.js?v=20261206-1"></script>
+  <script src="assets/js/dataset.js?v=20261206-1"></script>
+  <script src="assets/js/calculations.js?v=20261206-1"></script>
+  <script src="assets/js/intervals.js?v=20261206-1"></script>
+  <script src="assets/js/frequency.js?v=20261206-1"></script>
+  <script src="assets/js/charts.js?v=20261206-1"></script>
+  <script src="assets/js/graphs.js?v=20261206-1"></script>
+  <script src="assets/js/export.js?v=20261206-1"></script>
+  <script src="assets/js/faculty.js?v=20261206-1"></script>
+  <script src="assets/js/analysis.js?v=20261206-1"></script>
+  <script src="assets/js/pdf.js?v=20261206-1"></script>
 
   <!-- Print-only session report (populated on demand by pdf.js) -->
   <div id="print-view" aria-hidden="true"></div>
