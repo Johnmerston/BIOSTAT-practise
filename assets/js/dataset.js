@@ -146,34 +146,33 @@
 
   /* ------------------------ Test ID -------------------------- */
 
-  // Every published test set carries a short, human-readable ID
-  // (e.g. TEST-7K3Q9M) so students and faculty can confirm they
-  // are working on the same practical. Ambiguous characters
-  // (0/O, 1/I) are left out of the alphabet.
+  // Every published test set carries a short class code (e.g. TEST001)
+  // so students can type it quickly. A per-device counter keeps codes
+  // sequential; the class-sync backend rejects collisions.
   function makeTestId() {
-    var alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    var id = '';
-    var i;
-    var cryptoObj = window.crypto || window.msCrypto;
-    if (cryptoObj && typeof cryptoObj.getRandomValues === 'function') {
-      var buf = new Uint8Array(6);
-      cryptoObj.getRandomValues(buf);
-      for (i = 0; i < buf.length; i++) {
-        id += alphabet.charAt(buf[i] % alphabet.length);
+    var sequence = 1;
+    try {
+      sequence = (Number(window.localStorage.getItem('bps.testseq.v1')) || 0) + 1;
+      if (sequence > 9999) {
+        sequence = 1;
       }
-    } else {
-      for (i = 0; i < 6; i++) {
-        id += alphabet.charAt(Math.floor(Math.random() * alphabet.length));
-      }
+      window.localStorage.setItem('bps.testseq.v1', String(sequence));
+    } catch (err) {
+      sequence = Math.floor(Math.random() * 900) + 100;
     }
-    return 'TEST-' + id;
+    var digits = String(sequence);
+    while (digits.length < 3) {
+      digits = '0' + digits;
+    }
+    return 'TEST' + digits;
   }
 
   function ensureTestId(ds) {
     if (!ds || typeof ds !== 'object') {
       return ds;
     }
-    if (typeof ds.testId !== 'string' || !/^TEST-[A-Z0-9]{4,12}$/.test(ds.testId)) {
+    if (typeof ds.testId !== 'string' ||
+        !/^(TEST[0-9]{3,4}|TEST-[A-Z0-9]{4,12})$/.test(ds.testId)) {
       ds.testId = makeTestId();
     }
     return ds;
@@ -634,8 +633,14 @@
     if (key === 'unauthorized') {
       return 'the write key is missing or wrong — open Class sync → Server settings and enter the WRITE_KEY from your Apps Script project';
     }
+    if (key === 'invalid_code') {
+      return 'the class sheet is running an older App Script — replace Code.gs in Apps Script, then redeploy a new version';
+    }
     if (key === 'too_large') {
       return 'the dataset is too large';
+    }
+    if (key === 'code_exists') {
+      return 'that class code is already used by a different dataset';
     }
     if (key === 'timeout' || key === 'network') {
       return 'the sheet could not be reached';
@@ -665,21 +670,16 @@
     if (cloud && typeof cloud.isConfigured === 'function' && cloud.isConfigured()) {
       var btn = $('btn-publish');
       btn.disabled = true;
-      message($('publish-status'),
-        'Published on this device as ' + code + '. Saving to the class sheet\u2026', 'ok');
+      var attempts = 0;
 
-      cloud.save(staged).then(function (result) {
-        btn.disabled = false;
-        if (result && result.unconfirmed) {
-          message($('publish-status'),
-            'Published as ' + code + '. The class sheet upload could not be confirmed yet — ' +
-            'check the spreadsheet, or press Publish again.', 'warning');
-        } else {
-          message($('publish-status'),
-            'Published as ' + code + ' and saved to Google Sheets. Students open ' +
-            'Student → Load a class dataset and type this code.', 'ok');
-        }
-      }).catch(function (error) {
+      function saveStatus() {
+        showClassCode(staged.testId);
+        message($('publish-status'),
+          'Published on this device as ' + staged.testId +
+          '. Saving to the class sheet\u2026', 'ok');
+      }
+
+      function uploadError(error) {
         btn.disabled = false;
         if (String((error && error.message) || error) === 'unauthorized') {
           var settings = document.querySelector('.cloud-settings');
@@ -692,10 +692,41 @@
           }
         }
         message($('publish-status'),
-          'Published on this device as ' + code + ', but Google Sheets did not accept it (' +
-          cloudErrorMessage(error) + '). Students on other devices will not see it until ' +
-          'the upload works.', 'error');
-      });
+          'Published on this device as ' + staged.testId +
+          ', but Google Sheets did not accept it (' + cloudErrorMessage(error) +
+          '). Students on other devices will not see it until the upload works.', 'error');
+      }
+
+      function upload() {
+        attempts += 1;
+        saveStatus();
+        cloud.save(staged).then(function (result) {
+          btn.disabled = false;
+          if (result && result.unconfirmed) {
+            message($('publish-status'),
+              'Published as ' + staged.testId + '. The class sheet upload could not be ' +
+              'confirmed yet — check the spreadsheet, or press Publish again.', 'warning');
+          } else {
+            message($('publish-status'),
+              'Published as ' + staged.testId + ' and saved to Google Sheets. Students open ' +
+              'Student → Load a class dataset and type this code.', 'ok');
+          }
+        }).catch(function (error) {
+          // Two devices can pick the same short sequential code. The
+          // sheet refuses to overwrite different data, so try the next
+          // code instead of losing the earlier dataset.
+          if (String((error && error.message) || error) === 'code_exists' && attempts < 8) {
+            staged.testId = makeTestId();
+            saveDataset(staged);
+            renderStudent(staged);
+            upload();
+            return;
+          }
+          uploadError(error);
+        });
+      }
+
+      upload();
 
       // Stay on the dashboard so the class code and upload result stay visible.
       return;

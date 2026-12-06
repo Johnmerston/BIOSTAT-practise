@@ -1869,3 +1869,150 @@ input[type="range"] {
     border: 1px solid #999;
   }
 }
+
+/* ================== Desktop layout (>=900px) ================== */
+/* The Home switch can request a 1024px desktop viewport on a phone,
+   and wide screens get the same layout automatically. These rules
+   use the extra width instead of merely stretching the phone view. */
+
+@media screen and (min-width: 900px) {
+  .home-hero {
+    max-width: 900px;
+  }
+
+  .home-title {
+    font-size: clamp(2.8rem, 5vw, 3.6rem);
+  }
+
+  .home-lead {
+    font-size: 1.05rem;
+  }
+
+  .home-options {
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 1.9rem;
+  }
+
+  .home-option {
+    align-items: flex-start;
+    padding: 1.35rem 1.3rem;
+  }
+
+  .home-option-icon {
+    width: 58px;
+    height: 58px;
+    font-size: 1.7rem;
+  }
+
+  .home-option-text strong {
+    font-size: 1.25rem;
+  }
+
+  .home-option-text span {
+    font-size: 0.92rem;
+  }
+
+  .home-option-arrow {
+    font-size: 1.5rem;
+  }
+
+  .faculty-lock {
+    max-width: 560px;
+  }
+
+  #faculty-content {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    align-items: start;
+  }
+
+  #faculty-content > .faculty-bar,
+  #faculty-content > #preview-card,
+  #faculty-content > #cloud-card,
+  #faculty-content > #settings-card,
+  #faculty-content > #new-exercise-card {
+    grid-column: 1 / -1;
+  }
+
+  #faculty-content > .card,
+  #faculty-content > .faculty-bar {
+    margin-bottom: 0;
+  }
+
+  #settings-card .grid-2 {
+    gap: 1rem 1.5rem;
+  }
+
+  .student-menu {
+    max-width: 1080px;
+    display: grid;
+    grid-template-columns: 330px minmax(0, 1fr);
+    column-gap: 1.75rem;
+    align-items: start;
+  }
+
+  .student-menu > .section-title,
+  .student-menu > .section-lead {
+    grid-column: 1 / -1;
+  }
+
+  .student-menu > .section-lead {
+    margin-bottom: 1rem;
+  }
+
+  .menu-tools {
+    grid-column: 1;
+    grid-row: 3;
+    align-self: start;
+  }
+
+  .student-menu > .module-list {
+    grid-column: 2;
+    grid-row: 3;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+
+  .module-list .module-card:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .menu-dataset {
+    margin-bottom: 0.8rem;
+  }
+
+  .cloud-load {
+    margin-bottom: 0;
+  }
+
+  #student-workspace .stepper {
+    margin-bottom: 1rem;
+  }
+
+  #student-workspace .module-area {
+    padding-right: 0.35rem;
+  }
+
+  #student-workspace .practical-layout {
+    gap: 0.85rem;
+  }
+}
+
+@media screen and (min-width: 1200px) {
+  .container {
+    max-width: 1180px;
+  }
+}
+
+@media screen and (min-width: 900px) {
+  #student-dataset .table-wrap {
+    max-width: 760px;
+  }
+
+  #student-dataset .data-table th:first-child,
+  #student-dataset .data-table td:first-child {
+    width: 4rem;
+  }
+}

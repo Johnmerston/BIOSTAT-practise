@@ -51,12 +51,20 @@
     return /^https?:\/\/.+/i.test(endpoint());
   }
 
-  // Accept TEST-ABC123, TESTABC123 (with or without the prefix), and
-  // any lower-case / spaced variant the student types.
+  // Accept the short class codes (TEST001), bare digits (001), the
+  // older TEST-ABC123 format, and lower-case / spaced variants.
   function normalizeCode(raw) {
     var code = String(raw || '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
+    if (/^TEST[0-9]{3,4}$/.test(code)) {
+      return code;
+    }
+    if (/^[0-9]{3,4}$/.test(code)) {
+      return 'TEST' + code;
+    }
     if (/^[A-Z0-9]{4,12}$/.test(code)) {
-      code = 'TEST-' + code;
+      code = (code.indexOf('TEST') === 0 && code.length > 4)
+        ? 'TEST-' + code.slice(4)
+        : 'TEST-' + code;
     }
     return /^TEST-[A-Z0-9]{4,12}$/.test(code) ? code : '';
   }
@@ -151,6 +159,78 @@
       }
     }).catch(function () {
       return null;
+    });
+  }
+
+  function fetchJson(params, timeoutMs) {
+    return new Promise(function (resolve, reject) {
+      if (!isConfigured()) {
+        reject(new Error('not_configured'));
+        return;
+      }
+
+      var base = endpoint();
+      var query = Object.keys(params).map(function (key) {
+        return encodeURIComponent(key) + '=' + encodeURIComponent(params[key]);
+      }).join('&');
+      var url = base +
+        (base.indexOf('?') === -1 ? '?' : '&') +
+        query + '&_=' + Date.now();
+
+      var controller = null;
+      var timer = null;
+      var finished = false;
+
+      function finish() {
+        finished = true;
+        if (timer) {
+          window.clearTimeout(timer);
+        }
+      }
+
+      if (window.AbortController) {
+        controller = new AbortController();
+      }
+
+      timer = window.setTimeout(function () {
+        if (controller) {
+          controller.abort();
+        }
+        finish();
+        reject(new Error('timeout'));
+      }, timeoutMs || 15000);
+
+      fetch(url, {
+        cache: 'no-store',
+        redirect: 'follow',
+        signal: controller ? controller.signal : undefined
+      }).then(function (response) {
+        return response.text();
+      }).then(function (text) {
+        if (finished) {
+          return;
+        }
+        finish();
+        try {
+          resolve(JSON.parse(text));
+        } catch (err) {
+          reject(new Error('bad_response'));
+        }
+      }).catch(function (error) {
+        if (finished) {
+          return;
+        }
+        finish();
+        reject(error);
+      });
+    });
+  }
+
+  // Prefer fetch (which reports errors immediately); fall back to JSONP
+  // when a browser or network intermediary blocks the cross-origin read.
+  function request(params, timeoutMs) {
+    return fetchJson(params, timeoutMs).catch(function () {
+      return jsonp(params, timeoutMs);
     });
   }
 
@@ -269,7 +349,7 @@
       return Promise.reject(new Error('invalid_code'));
     }
 
-    return jsonp({ action: 'get', code: code }, 15000).then(function (response) {
+    return request({ action: 'get', code: code }, 15000).then(function (response) {
       if (!response || !response.ok) {
         var error = new Error((response && response.error) || 'load_failed');
         error.code = code;
@@ -286,7 +366,7 @@
   }
 
   function ping() {
-    return jsonp({ action: 'ping' }, 12000).then(function (response) {
+    return request({ action: 'ping' }, 12000).then(function (response) {
       if (!response || !response.ok) {
         throw new Error((response && response.error) || 'ping_failed');
       }
@@ -311,7 +391,7 @@
 
   var loadMessages = {
     not_configured: 'Class sync is not set up on this app yet. Ask your faculty for a shareable link instead.',
-    invalid_code: 'Enter the class code your faculty gave you, for example TEST-7K3Q9M.',
+    invalid_code: 'The class sheet did not recognize that code. Check it with your faculty — for example TEST001.',
     not_found: 'No dataset was found for that code. Check the code with your faculty and try again.',
     empty: 'That class code has no dataset yet. Ask your faculty to publish again.',
     invalid_dataset: 'The class sheet sent back an unreadable dataset. Ask your faculty to publish again.',

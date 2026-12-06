@@ -31,7 +31,7 @@
   <meta name="description" content="Interactive biostatistics practical exercises: frequency distribution, graphs and Unit I statistical analyses.">
   <meta name="color-scheme" content="light">
   <title>Biostatistics</title>
-  <link rel="stylesheet" href="assets/css/style.css?v=20261206-5">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261206-7">
 </head>
 <body>
 
@@ -111,7 +111,7 @@
       </div>
 
       <!-- ---------- Dataset Generator ---------- -->
-      <div class="card">
+      <div class="card" id="generator-card">
         <h3>Dataset Generator</h3>
         <p>Configure a random dataset for your class, then generate it. Press
            <strong>Regenerate</strong> to draw a fresh sample with the same settings.</p>
@@ -163,7 +163,7 @@
       </div>
 
       <!-- ---------- Dataset Upload ---------- -->
-      <div class="card">
+      <div class="card" id="upload-card">
         <h3>Dataset Upload</h3>
         <p>Upload a CSV or XLSX file — a single column, or two columns for paired X–Y data.
            Column headers are detected automatically.</p>
@@ -272,7 +272,7 @@
       </div>
 
       <!-- ---------- Exercise settings ---------- -->
-      <div class="card">
+      <div class="card" id="settings-card">
         <h3>Exercise Settings</h3>
 
         <div class="grid-2">
@@ -393,7 +393,7 @@
       </div>
 
       <!-- ---------- New practical exercise ---------- -->
-      <div class="card">
+      <div class="card" id="new-exercise-card">
         <h3>New Practical Exercise</h3>
         <p>Start a fresh exercise for your class: clears the published dataset, student
            intervals, calculation entries and graph, while keeping the settings configured
@@ -422,21 +422,23 @@
           Start with the frequency distribution, then work through the Unit I analysis modules.
         </p>
 
-        <div class="menu-dataset" id="menu-dataset" hidden>
-          <span class="test-id" id="menu-test-id"></span>
-          <span id="menu-dataset-meta"></span>
-        </div>
-
-        <div class="cloud-load" id="cloud-load">
-          <label for="cloud-code">Load a class dataset</label>
-          <div class="cloud-load-row">
-            <input type="text" id="cloud-code" placeholder="TEST-XXXXXX" maxlength="32"
-                   autocomplete="off" autocapitalize="characters" spellcheck="false">
-            <button type="button" class="btn btn-primary" id="btn-cloud-load">Load</button>
+        <div class="menu-tools">
+          <div class="menu-dataset" id="menu-dataset" hidden>
+            <span class="test-id" id="menu-test-id"></span>
+            <span id="menu-dataset-meta"></span>
           </div>
-          <p class="hint">Type the class code (Test ID / sheet name) your faculty gives you.
-             The dataset opens with its Test ID on the strip.</p>
-          <p class="msg" id="cloud-load-msg" role="status" hidden></p>
+
+          <div class="cloud-load" id="cloud-load">
+            <label for="cloud-code">Load a class dataset</label>
+            <div class="cloud-load-row">
+              <input type="text" id="cloud-code" placeholder="TEST001" maxlength="32"
+                     autocomplete="off" autocapitalize="characters" spellcheck="false">
+              <button type="button" class="btn btn-primary" id="btn-cloud-load">Load</button>
+            </div>
+            <p class="hint">Type the class code (Test ID / sheet name) your faculty gives you.
+               The dataset opens with its Test ID on the strip.</p>
+            <p class="msg" id="cloud-load-msg" role="status" hidden></p>
+          </div>
         </div>
 
         <div class="module-list" id="module-list">
@@ -568,8 +570,8 @@
           <h3>Dataset</h3>
           <p id="ds-intro">
             Your dataset appears here once it has been shared by your faculty. Observations
-            are shown in a vertically scrollable table so the whole dataset stays readable
-            on a phone screen, with a clear observation count.
+            are shown in a vertically scrollable table so the whole dataset stays readable,
+            with a clear observation count.
           </p>
 
           <p class="msg" id="ds-load-msg" role="status" hidden></p>
@@ -1173,20 +1175,20 @@
     </div>
   </div>
 
-  <script src="assets/vendor/papaparse.min.js?v=20261206-5"></script>
-  <script src="assets/js/cloud-config.js?v=20261206-5"></script>
-  <script src="assets/js/app.js?v=20261206-5"></script>
-  <script src="assets/js/dataset.js?v=20261206-5"></script>
-  <script src="assets/js/calculations.js?v=20261206-5"></script>
-  <script src="assets/js/intervals.js?v=20261206-5"></script>
-  <script src="assets/js/frequency.js?v=20261206-5"></script>
-  <script src="assets/js/charts.js?v=20261206-5"></script>
-  <script src="assets/js/graphs.js?v=20261206-5"></script>
-  <script src="assets/js/export.js?v=20261206-5"></script>
-  <script src="assets/js/faculty.js?v=20261206-5"></script>
-  <script src="assets/js/analysis.js?v=20261206-5"></script>
-  <script src="assets/js/cloud.js?v=20261206-5"></script>
-  <script src="assets/js/pdf.js?v=20261206-5"></script>
+  <script src="assets/vendor/papaparse.min.js?v=20261206-7"></script>
+  <script src="assets/js/cloud-config.js?v=20261206-7"></script>
+  <script src="assets/js/app.js?v=20261206-7"></script>
+  <script src="assets/js/dataset.js?v=20261206-7"></script>
+  <script src="assets/js/calculations.js?v=20261206-7"></script>
+  <script src="assets/js/intervals.js?v=20261206-7"></script>
+  <script src="assets/js/frequency.js?v=20261206-7"></script>
+  <script src="assets/js/charts.js?v=20261206-7"></script>
+  <script src="assets/js/graphs.js?v=20261206-7"></script>
+  <script src="assets/js/export.js?v=20261206-7"></script>
+  <script src="assets/js/faculty.js?v=20261206-7"></script>
+  <script src="assets/js/analysis.js?v=20261206-7"></script>
+  <script src="assets/js/cloud.js?v=20261206-7"></script>
+  <script src="assets/js/pdf.js?v=20261206-7"></script>
 
   <!-- Print-only session report (populated on demand by pdf.js) -->
   <div id="print-view" aria-hidden="true"></div>

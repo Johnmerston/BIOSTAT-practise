@@ -15,9 +15,9 @@ devices load it with a short class code.
 
 | Section | Description |
 |---|---|
-| **Home** | The site always opens on a landing page with two choices: **Faculty** and **Student**. Each opens as a full page without the site banner, and a back-to-home button is always one tap away. A small **Mobile / Desktop** switch at the bottom-right lets phone users request the full desktop layout; the choice is remembered. Shared dataset links also land here, with a note that the dataset is ready. |
-| **Faculty Dashboard** | Password-protected: generate random datasets, upload CSV/XLSX files, configure exercise settings and distribute datasets to students (via direct display or a shareable URL). Every published test set receives a short **Test ID** (for example `TEST-7K3Q9M`) so faculty and students can confirm they are working on the same practical. Only devices that have entered the faculty password stay unlocked. Faculty can enable or disable each Unit I analysis module individually. |
-| **Student module menu** | The Student page lists every practical vertically, from **Frequency Distribution** through **Central Tendency**, **Dispersion**, **Coefficient of Variation** and **Standard Error**. The current Test ID and observation count are shown above the list. Students can also type a **class code** to load a dataset published from another device. |
+| **Home** | The site always opens on a landing page with two choices: **Faculty** and **Student**. Each opens as a full page without the site banner, and a back-to-home button is always one tap away. A small **Mobile / Desktop** switch at the bottom-right lets phone users request the full desktop layout; the choice is remembered. Desktop view uses the extra width for two-column home options, a dashboard grid and a wider module menu. Shared dataset links also land here, with a note that the dataset is ready. |
+| **Faculty Dashboard** | Password-protected: generate random datasets, upload CSV/XLSX files, configure exercise settings and distribute datasets to students (via direct display or a shareable URL). Every published test set receives a short **class code** (for example `TEST001`) so faculty and students can confirm they are working on the same practical. Only devices that have entered the faculty password stay unlocked. Faculty can enable or disable each Unit I analysis module individually. |
+| **Student module menu** | The Student page lists every practical — vertically on phones and as a two-column grid on desktop — from **Frequency Distribution** through **Central Tendency**, **Dispersion**, **Coefficient of Variation** and **Standard Error**. The current class code and observation count are shown beside the list. Students can also type a **class code** to load a dataset published from another device. |
 | **Class sync (Google Sheets)** | Optional: faculty publish each dataset to a Google Sheet through a Google Apps Script Web App. Every publish creates a sheet tab named after the class code (the Test ID), and students on any device load it with **Student → Load a class dataset**. Without a class sheet, faculty can still hand out the encrypted shareable link. |
 | **Student Workspace** | Each module from the list opens as its own full-page workspace: the top **20%** shows the published raw dataset in a single row that scrolls left to right, and the bottom **80%** holds the active module. The step-by-step flow covers reading the dataset, manually calculating X<sub>min</sub>, X<sub>max</sub>, range R, number of class intervals K (square-root method, K = &radic;n rounded to the nearest whole number) and class width h, then building inclusive or exclusive class intervals and producing a frequency distribution table. |
 | **Unit I analysis modules** | Four modules alongside the frequency distribution: **Central Tendency** (mean, median, mode), **Dispersion** (min, max, range, variance, SD), **Coefficient of Variation** (CV % with interpretation) and **Standard Error** (SEM, sample versus population basis). Students calculate every value by hand and submit for automated evaluation; wrong answers receive a hint explaining the likely mistake, and each submission reveals the formulae with a step-by-step breakdown. Each module works from the raw observations or from the student's frequency distribution wherever that is mathematically applicable. |
@@ -179,10 +179,14 @@ same dataset by typing a short class code.
 
    Commit and push the change. This is the URL every student device uses.
 
+**Updating an existing deployment:** paste the new `Code.gs`, then use
+**Deploy → Manage deployments → edit the current deployment → Version: New version →
+Deploy**. The `/exec` URL stays the same, so `cloud-config.js` does not need changing.
+
 ### Faculty workflow
 
 1. Generate or upload a dataset and press **Publish to student workspace**.
-2. The app uploads it and shows the **class code** (the Test ID, e.g. `TEST-7K3Q9M`).
+2. The app uploads it and shows the **class code** (the Test ID, e.g. `TEST001`).
 3. The Google Sheet gets a new tab with that code as its name.
 4. Give the class code to the students (write it on the board, or use **Copy**).
 
@@ -192,7 +196,10 @@ same dataset by typing a short class code.
 2. Under **Load a class dataset**, type the class code and press **Load**.
 3. The dataset opens in the Frequency Distribution workspace with its Test ID visible.
 
-The code is not case-sensitive and the `TEST-` prefix is optional. Once loaded, the
+The code is not case-sensitive and the `TEST` prefix is optional, so `001` also works.
+Codes run `TEST001`, `TEST002`, and so on. If two publishing devices pick the same
+number, the sheet refuses to overwrite different data and the app automatically tries
+the next code. Older long codes such as `TEST-NWBWJW` continue to load. Once loaded, the
 dataset is kept on that device like any other published dataset.
 
 ### Notes and limits

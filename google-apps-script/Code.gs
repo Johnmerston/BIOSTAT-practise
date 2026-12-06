@@ -27,7 +27,7 @@
  * - The spreadsheet itself stays private to the faculty Google account.
  */
 
-var DATA_VERSION = 'bps-dataset-v1';
+var DATA_VERSION = 'bps-dataset-v2';
 var MAX_PAYLOAD = 250000; // characters of dataset JSON
 var MAX_CHUNK = 45000;    // safely below the 50,000 character cell limit
 
@@ -89,8 +89,16 @@ function messageOf(err) {
 
 function normalizeCode(raw) {
   var code = String(raw || '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
+  if (/^TEST[0-9]{3,4}$/.test(code)) {
+    return code;
+  }
+  if (/^[0-9]{3,4}$/.test(code)) {
+    return 'TEST' + code;
+  }
   if (/^[A-Z0-9]{4,12}$/.test(code)) {
-    code = 'TEST-' + code;
+    code = (code.indexOf('TEST') === 0 && code.length > 4)
+      ? 'TEST-' + code.slice(4)
+      : 'TEST-' + code;
   }
   if (!/^TEST-[A-Z0-9]{4,12}$/.test(code)) {
     throw new Error('invalid_code');
@@ -98,29 +106,41 @@ function normalizeCode(raw) {
   return code;
 }
 
+function readSheetJson(sheet) {
+  var lastRow = sheet.getLastRow();
+  if (lastRow < 2) {
+    return '';
+  }
+  return sheet
+    .getRange(2, 1, lastRow - 1, 1)
+    .getValues()
+    .map(function (row) { return String(row[0] || ''); })
+    .filter(function (part) { return part.length > 0; })
+    .join('');
+}
+
 function readDataset(rawCode) {
   var code = normalizeCode(rawCode);
-  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(code);
+  var book = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = book.getSheetByName(code);
+
+  // Short codes published before the short-code update were stored in
+  // tabs double-prefixed by the old script (TEST-TEST002). Keep them
+  // readable after the update.
+  if (!sheet && /^TEST[0-9]{3,4}$/.test(code)) {
+    sheet = book.getSheetByName('TEST-' + code);
+  }
+
   if (!sheet) {
     return { ok: false, error: 'not_found', code: code };
   }
 
-  var lastRow = sheet.getLastRow();
-  if (lastRow < 2) {
+  var json = readSheetJson(sheet);
+  if (!json) {
     return { ok: false, error: 'empty', code: code };
   }
 
-  var chunks = sheet
-    .getRange(2, 1, lastRow - 1, 1)
-    .getValues()
-    .map(function (row) { return String(row[0] || ''); })
-    .filter(function (part) { return part.length > 0; });
-
-  if (!chunks.length) {
-    return { ok: false, error: 'empty', code: code };
-  }
-
-  var dataset = JSON.parse(chunks.join(''));
+  var dataset = JSON.parse(json);
   if (!dataset || !Array.isArray(dataset.x) || !dataset.x.length) {
     return { ok: false, error: 'invalid_dataset', code: code };
   }
@@ -168,7 +188,25 @@ function saveDataset(body) {
   try {
     var book = SpreadsheetApp.getActiveSpreadsheet();
     var sheet = book.getSheetByName(code);
-    if (!sheet) {
+    if (sheet) {
+      var existingJson = readSheetJson(sheet);
+      if (existingJson) {
+        var existing = null;
+        try {
+          existing = JSON.parse(existingJson);
+        } catch (ignore) {
+          existing = null;
+        }
+        if (existing) {
+          var sameX = JSON.stringify(existing.x) === JSON.stringify(dataset.x);
+          var sameY = JSON.stringify(existing.y || null) ===
+            JSON.stringify(dataset.y || null);
+          if (!sameX || !sameY) {
+            return { ok: false, error: 'code_exists', code: code };
+          }
+        }
+      }
+    } else {
       sheet = book.insertSheet(code);
     }
 
