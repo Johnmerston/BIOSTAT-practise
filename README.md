@@ -22,8 +22,8 @@ devices load it with a short class code.
 | **Student Workspace** | Each module from the list opens as its own full-page workspace: the top **20%** shows the published raw dataset in a single row that scrolls left to right, and the bottom **80%** holds the active module. The step-by-step flow covers reading the dataset, manually calculating X<sub>min</sub>, X<sub>max</sub>, range R, number of class intervals K (square-root method, K = &radic;n rounded to the nearest whole number) and class width h, then building inclusive or exclusive class intervals and producing a frequency distribution table. |
 | **Unit I analysis modules** | Four modules alongside the frequency distribution: **Central Tendency** (mean, median, mode), **Dispersion** (min, max, range, variance, SD), **Coefficient of Variation** (CV % with interpretation) and **Standard Error** (SEM, sample versus population basis). Students calculate every value by hand and submit for automated evaluation; wrong answers receive a hint explaining the likely mistake, and each submission reveals the formulae with a step-by-step breakdown. Each module works from the raw observations or from the student's frequency distribution wherever that is mathematically applicable. |
 | **Graph Generator** | Histogram, bar graph and frequency polygon generated from the student's own class intervals and frequencies, with full customisation and PNG/CSV export. It opens from the Graph Generator step of the frequency distribution rather than from a separate top-level page. |
-| **Session report (PDF)** | One click asks for the student's name, then compiles the whole work session — student name, **Test ID**, dataset, manual calculations, frequency table, every submitted analysis with answers, hints, formulae and working, plus the plots — into a print view; the browser's *Save as PDF* produces the file. Nothing leaves the device. |
-| **Start fresh** | A two-click *clear my work* option wipes saved answers and progress so a student can restart with the pushed dataset, while keeping the published dataset and faculty configuration. |
+| **Session report (PDF or PNG)** | One click asks for the student's name, then compiles the whole work session — student name, **Test ID**, dataset, manual calculations, frequency table, every submitted analysis with answers, hints, formulae and working, plus the plots — into a report. Export it as a PDF through the browser's print dialog or as one long PNG image with an in-app preview. Nothing leaves the device. |
+| **Clear Data** | A two-tap *Clear Data* option wipes saved answers and progress so a student can restart with the pushed dataset, while keeping the published dataset and faculty configuration. |
 
 ## Technology stack
 
@@ -31,6 +31,7 @@ devices load it with a short class code.
 - Responsive, mobile-first custom stylesheet (no heavy UI dependency)
 - PapaParse — CSV parsing *(added with the dataset module)*
 - Custom lightweight canvas chart engine — histogram, bar graph, frequency polygon
+- html-to-image — session report → PNG image (loaded on demand)
 - LocalStorage — temporary session persistence
 - Google Apps Script + Google Sheets — optional class sync (no build step)
 
@@ -59,10 +60,11 @@ biostatistics-simulator/
 │   │   ├── export.js         # PNG and CSV export            (Phase 8)
 │   │   ├── faculty.js        # password gate + faculty config  (Phase 9)
 │   │   ├── analysis.js       # Unit I analysis modules (manual grading, hints)
-│   │   └── pdf.js            # full-session PDF/print report
+│   │   └── pdf.js            # session report: PDF print + PNG image
 │   │
 │   ├── vendor/
 │   │   ├── papaparse.min.js  # CSV parsing
+│   │   ├── html-to-image.min.js # report HTML → PNG image
 │   │   └── xlsx.full.min.js  # XLSX parsing (loaded on demand)
 │   │
 │   └── images/
@@ -101,7 +103,7 @@ completed and verified before the next begins.
 - [x] **Phase 10** — Testing and GitHub Pages deployment
 - [x] **Unit I extension** — analysis modules (central tendency, dispersion, CV, standard
   error) with manual grading, hints, formulae and step breakdowns, raw/grouped data
-  sources, faculty module toggles, full-session PDF export and a clear-cache option
+  sources, faculty module toggles, PDF/PNG session export and a clear-data option
 
 ## Running locally
 

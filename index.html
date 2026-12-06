@@ -31,7 +31,7 @@
   <meta name="description" content="Interactive biostatistics practical exercises: frequency distribution, graphs and Unit I statistical analyses.">
   <meta name="color-scheme" content="light">
   <title>Biostatistics</title>
-  <link rel="stylesheet" href="assets/css/style.css?v=20261206-8">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261206-9">
 </head>
 <body>
 
@@ -69,7 +69,6 @@
       </div>
 
       <div class="view-switch" role="group" aria-label="Layout view">
-        <span class="view-switch-label" aria-hidden="true">View</span>
         <button type="button" class="view-switch-btn" data-view-mode="mobile"
                 aria-pressed="true">Mobile</button>
         <button type="button" class="view-switch-btn" data-view-mode="desktop"
@@ -797,12 +796,12 @@
           <h4 class="subheading">Full session report</h4>
           <p class="hint">
             Export everything you have done — dataset, calculations, class intervals,
-            frequency table, analysis answers with feedback, and your plots — as a single
-            PDF through your browser&rsquo;s print dialog (choose &ldquo;Save as PDF&rdquo;).
+            frequency table, analysis answers with feedback, and your plots — as a PDF
+            through your browser&rsquo;s print dialog, or as one long PNG image.
             You will be asked for your name and the Test ID is printed at the top of the report.
           </p>
           <div class="btn-row">
-            <button type="button" class="btn btn-primary" id="btn-session-pdf-2">Export session as PDF</button>
+            <button type="button" class="btn btn-primary" id="btn-session-pdf-2">Export session</button>
           </div>
         </section>
 
@@ -875,8 +874,8 @@
 
       <!-- Session utilities -->
       <div class="util-row">
-        <button type="button" class="btn btn-secondary" id="btn-session-pdf">Export session as PDF</button>
-        <button type="button" class="btn btn-secondary" id="btn-clear-work">Start fresh (clear my work)</button>
+        <button type="button" class="btn btn-secondary" id="btn-session-pdf">Export session</button>
+        <button type="button" class="btn btn-secondary" id="btn-clear-work">Clear Data</button>
       </div>
       <p class="msg" id="util-msg" role="status" hidden></p>
         </div><!-- /#module-area -->
@@ -1156,12 +1155,12 @@
 
   </main>
 
-  <!-- ================= PDF EXPORT DIALOG ================= -->
+  <!-- ================= SESSION EXPORT DIALOG ================= -->
   <div class="modal-overlay" id="pdf-modal" hidden>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pdf-modal-title">
-      <h3 id="pdf-modal-title">Export session as PDF</h3>
+      <h3 id="pdf-modal-title">Export session</h3>
       <p>Enter your name &mdash; it is printed at the top of the report so your faculty can
-         identify your work during evaluation.</p>
+         identify your work during evaluation. Then choose a format.</p>
       <div class="field">
         <label for="pdf-student-name">Student name</label>
         <input type="text" id="pdf-student-name" maxlength="60" autocomplete="name"
@@ -1170,25 +1169,47 @@
       <p class="msg" id="pdf-modal-msg" role="alert" hidden></p>
       <div class="btn-row">
         <button type="button" class="btn btn-secondary" id="btn-pdf-cancel">Cancel</button>
-        <button type="button" class="btn btn-primary" id="btn-pdf-generate">Generate PDF</button>
+        <button type="button" class="btn btn-secondary" id="btn-pdf-generate">Export PDF</button>
+        <button type="button" class="btn btn-primary" id="btn-png-generate">Export PNG</button>
       </div>
+      <p class="hint">PNG is the most reliable option on phones and is saved as one long
+         image. PDF opens your browser&rsquo;s print dialog.</p>
     </div>
   </div>
 
-  <script src="assets/vendor/papaparse.min.js?v=20261206-8"></script>
-  <script src="assets/js/cloud-config.js?v=20261206-8"></script>
-  <script src="assets/js/app.js?v=20261206-8"></script>
-  <script src="assets/js/dataset.js?v=20261206-8"></script>
-  <script src="assets/js/calculations.js?v=20261206-8"></script>
-  <script src="assets/js/intervals.js?v=20261206-8"></script>
-  <script src="assets/js/frequency.js?v=20261206-8"></script>
-  <script src="assets/js/charts.js?v=20261206-8"></script>
-  <script src="assets/js/graphs.js?v=20261206-8"></script>
-  <script src="assets/js/export.js?v=20261206-8"></script>
-  <script src="assets/js/faculty.js?v=20261206-8"></script>
-  <script src="assets/js/analysis.js?v=20261206-8"></script>
-  <script src="assets/js/cloud.js?v=20261206-8"></script>
-  <script src="assets/js/pdf.js?v=20261206-8"></script>
+  <!-- ================= PNG PREVIEW DIALOG ================= -->
+  <div class="modal-overlay" id="png-modal" hidden>
+    <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="png-modal-title">
+      <h3 id="png-modal-title">Session image</h3>
+      <p class="hint">Long-press the image to save it to Photos, or use Save PNG / Open image.</p>
+      <div class="png-preview">
+        <img id="png-preview-img" alt="Session report image">
+      </div>
+      <div class="btn-row">
+        <a class="btn btn-primary" id="btn-png-save" download="biostatistics-session.png"
+           href="#" rel="noopener">Save PNG</a>
+        <button type="button" class="btn btn-secondary" id="btn-png-share" hidden>Share</button>
+        <button type="button" class="btn btn-secondary" id="btn-png-open">Open image</button>
+        <button type="button" class="btn btn-secondary" id="btn-png-close">Close</button>
+      </div>
+      <p class="msg" id="png-modal-msg" role="status" hidden></p>
+    </div>
+  </div>
+
+  <script src="assets/vendor/papaparse.min.js?v=20261206-9"></script>
+  <script src="assets/js/cloud-config.js?v=20261206-9"></script>
+  <script src="assets/js/app.js?v=20261206-9"></script>
+  <script src="assets/js/dataset.js?v=20261206-9"></script>
+  <script src="assets/js/calculations.js?v=20261206-9"></script>
+  <script src="assets/js/intervals.js?v=20261206-9"></script>
+  <script src="assets/js/frequency.js?v=20261206-9"></script>
+  <script src="assets/js/charts.js?v=20261206-9"></script>
+  <script src="assets/js/graphs.js?v=20261206-9"></script>
+  <script src="assets/js/export.js?v=20261206-9"></script>
+  <script src="assets/js/faculty.js?v=20261206-9"></script>
+  <script src="assets/js/analysis.js?v=20261206-9"></script>
+  <script src="assets/js/cloud.js?v=20261206-9"></script>
+  <script src="assets/js/pdf.js?v=20261206-9"></script>
 
   <!-- Print-only session report (populated on demand by pdf.js) -->
   <div id="print-view" aria-hidden="true"></div>

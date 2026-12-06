@@ -1596,7 +1596,7 @@
     }
     clearArmed = true;
     clearBtn.classList.add('is-confirm');
-    clearBtn.textContent = 'Tap again to confirm \u2014 clear my work';
+    clearBtn.textContent = 'Tap again to confirm';
     clearTimer = window.setTimeout(disarmClear, 5000);
   }
 
@@ -1604,7 +1604,7 @@
     clearArmed = false;
     window.clearTimeout(clearTimer);
     clearBtn.classList.remove('is-confirm');
-    clearBtn.textContent = 'Start fresh (clear my work)';
+    clearBtn.textContent = 'Clear Data';
   }
 
   function clearWork() {
@@ -1745,7 +1745,7 @@
     refreshModuleButtons();
     setModule(state.active || 'freq', { silent: true });
 
-    // Confirmation flash after "Start fresh"
+    // Confirmation flash after "Clear Data"
     try {
       var flash = window.sessionStorage.getItem('bps.flash.v1');
       if (flash === 'work-cleared') {

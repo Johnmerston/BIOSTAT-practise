@@ -28,7 +28,19 @@
   var nameInput = document.getElementById('pdf-student-name');
   var modalMsg = document.getElementById('pdf-modal-msg');
   var btnGenerate = document.getElementById('btn-pdf-generate');
+  var btnPngGenerate = document.getElementById('btn-png-generate');
   var btnCancel = document.getElementById('btn-pdf-cancel');
+  var pngModal = document.getElementById('png-modal');
+  var pngImg = document.getElementById('png-preview-img');
+  var pngSave = document.getElementById('btn-png-save');
+  var pngShare = document.getElementById('btn-png-share');
+  var pngOpen = document.getElementById('btn-png-open');
+  var pngClose = document.getElementById('btn-png-close');
+  var pngMsg = document.getElementById('png-modal-msg');
+  var pngObjectUrl = null;
+  var pngBlob = null;
+  var pngFile = null;
+  var imageBusy = false;
 
   var TYPE_NAMES = {
     histogram: 'Histogram',
@@ -429,6 +441,7 @@
     if (nameInput) {
       nameInput.value = loadStudentName();
     }
+    setExportBusy(false);
     setBanner(modalMsg, '');
     modalEl.hidden = false;
     window.setTimeout(function () {
@@ -439,6 +452,14 @@
     }, 30);
   }
 
+  function setExportBusy(busy) {
+    [btnGenerate, btnPngGenerate, btnCancel].forEach(function (button) {
+      if (button) {
+        button.disabled = !!busy;
+      }
+    });
+  }
+
   function closeNameDialog() {
     if (modalEl) {
       modalEl.hidden = true;
@@ -446,18 +467,48 @@
     setBanner(modalMsg, '');
   }
 
-  function confirmExport() {
+  function readName() {
     var name = nameInput ? nameInput.value.trim() : '';
     if (!name) {
       setBanner(modalMsg, 'Enter your name before generating the report.', 'error');
       if (nameInput) {
         nameInput.focus();
       }
+      return null;
+    }
+    return name;
+  }
+
+  function confirmExport() {
+    var name = readName();
+    if (!name) {
       return;
     }
     saveStudentName(name);
     closeNameDialog();
     exportSession(name);
+  }
+
+  function confirmPngExport() {
+    var name = readName();
+    if (!name) {
+      return;
+    }
+    saveStudentName(name);
+    setExportBusy(true);
+    setBanner(modalMsg,
+      'Building the session image\u2026 this can take a few seconds.', 'info');
+
+    exportImage(name).then(function () {
+      setExportBusy(false);
+      closeNameDialog();
+    }).catch(function (error) {
+      setExportBusy(false);
+      var detail = String((error && error.message) || error || '');
+      setBanner(modalMsg,
+        'Could not build the PNG on this browser. Try Export PDF instead.' +
+        (detail ? ' (' + detail + ')' : ''), 'error');
+    });
   }
 
   /* ------------------------ Export -------------------------- */
@@ -498,6 +549,247 @@
     window.setTimeout(cleanup, 2000);
   }
 
+  /* --------------------- PNG image export ------------------- */
+
+  var HTML_TO_IMAGE_SRC = 'assets/vendor/html-to-image.min.js?v=20261206-9';
+  var imageLoader = null;
+
+  function ensureHtmlToImage() {
+    if (window.htmlToImage) {
+      return Promise.resolve(window.htmlToImage);
+    }
+    if (imageLoader) {
+      return imageLoader;
+    }
+    imageLoader = new Promise(function (resolve, reject) {
+      var script = document.createElement('script');
+      script.src = HTML_TO_IMAGE_SRC;
+      script.onload = function () {
+        if (window.htmlToImage) {
+          resolve(window.htmlToImage);
+        } else {
+          imageLoader = null;
+          reject(new Error('The image library did not start.'));
+        }
+      };
+      script.onerror = function () {
+        imageLoader = null;
+        reject(new Error('Could not load the image library.'));
+      };
+      document.head.appendChild(script);
+    });
+    return imageLoader;
+  }
+
+  function waitForImages(node) {
+    var images = Array.prototype.slice.call(node.querySelectorAll('img'));
+    return Promise.all(images.map(function (img) {
+      if (img.complete) {
+        return null;
+      }
+      return new Promise(function (resolve) {
+        img.onload = resolve;
+        img.onerror = resolve;
+      });
+    }));
+  }
+
+  function renderReportImage(studentName) {
+    var node = document.createElement('div');
+    node.id = 'image-report';
+    node.setAttribute('aria-hidden', 'true');
+    node.innerHTML = buildHtml(studentName);
+    document.body.appendChild(node);
+
+    var fontsReady = (document.fonts && document.fonts.ready)
+      ? document.fonts.ready
+      : Promise.resolve();
+
+    return fontsReady.then(function () {
+      return waitForImages(node);
+    }).then(function () {
+      var width = Math.max(1, node.offsetWidth);
+      var height = Math.max(1, node.offsetHeight);
+      // Keep the canvas inside the area most mobile browsers can handle,
+      // and below Safari's per-dimension canvas limit.
+      var ratio = 1.25;
+      var maxArea = 16000000;
+      var maxDim = 8192;
+      if (width * height * ratio * ratio > maxArea) {
+        ratio = Math.sqrt(maxArea / (width * height));
+      }
+      if (height * ratio > maxDim) {
+        ratio = maxDim / height;
+      }
+      if (width * ratio > maxDim) {
+        ratio = maxDim / width;
+      }
+      ratio = Math.max(0.5, Math.min(1.5, ratio));
+
+      return window.htmlToImage.toPng(node, {
+        backgroundColor: '#ffffff',
+        pixelRatio: ratio,
+        cacheBust: true,
+        width: width,
+        height: height,
+        style: {
+          position: 'static',
+          left: '0',
+          top: '0',
+          margin: '0'
+        }
+      });
+    }).then(function (dataUrl) {
+      if (node.parentNode) {
+        node.parentNode.removeChild(node);
+      }
+      return dataUrl;
+    }, function (error) {
+      if (node.parentNode) {
+        node.parentNode.removeChild(node);
+      }
+      throw error;
+    });
+  }
+
+  function dataUrlToBlob(dataUrl) {
+    try {
+      var comma = dataUrl.indexOf(',');
+      var meta = dataUrl.slice(0, comma);
+      var mime = (meta.match(/data:([^;]+)/) || [])[1] || 'image/png';
+      var binary = window.atob(dataUrl.slice(comma + 1));
+      var bytes = new Uint8Array(binary.length);
+      for (var i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return new Blob([bytes], { type: mime });
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function openPngPreview(dataUrl) {
+    if (!pngModal) {
+      setBanner(msgEl, 'Session image ready, but the preview could not open.', 'error');
+      return;
+    }
+
+    if (pngImg) {
+      pngImg.src = dataUrl;
+    }
+
+    var ds = getDataset();
+    var filename = 'biostatistics-' + ((ds && ds.testId) ? ds.testId : 'session') + '.png';
+
+    if (pngSave) {
+      pngSave.href = dataUrl;
+      pngSave.download = filename;
+    }
+
+    if (pngObjectUrl && pngObjectUrl.indexOf('blob:') === 0) {
+      window.URL.revokeObjectURL(pngObjectUrl);
+    }
+    pngBlob = dataUrlToBlob(dataUrl);
+    pngObjectUrl = pngBlob
+      ? window.URL.createObjectURL(pngBlob)
+      : dataUrl;
+
+    pngFile = null;
+    if (pngShare) {
+      pngShare.hidden = true;
+      if (pngBlob && window.File && navigator.canShare) {
+        try {
+          pngFile = new File([pngBlob], filename, { type: 'image/png' });
+          if (navigator.canShare({ files: [pngFile] })) {
+            pngShare.hidden = false;
+          }
+        } catch (err) {
+          pngShare.hidden = true;
+        }
+      }
+    }
+
+    setBanner(pngMsg, '');
+    pngModal.hidden = false;
+    window.setTimeout(function () {
+      if (pngClose) {
+        pngClose.focus();
+      }
+    }, 30);
+  }
+
+  function sharePng() {
+    if (!pngFile || !navigator.share) {
+      return;
+    }
+    navigator.share({
+      files: [pngFile],
+      title: 'Biostatistics session report'
+    }).catch(function () {
+      /* user cancelled or sharing is unavailable */
+    });
+  }
+
+  function closePngPreview() {
+    if (pngModal) {
+      pngModal.hidden = true;
+    }
+    if (pngObjectUrl && pngObjectUrl.indexOf('blob:') === 0) {
+      window.URL.revokeObjectURL(pngObjectUrl);
+    }
+    pngObjectUrl = null;
+    pngBlob = null;
+    pngFile = null;
+    if (pngShare) {
+      pngShare.hidden = true;
+    }
+    setBanner(pngMsg, '');
+  }
+
+  function openPngInTab() {
+    if (!pngObjectUrl) {
+      return;
+    }
+    var opened = window.open(pngObjectUrl, '_blank', 'noopener');
+    if (!opened) {
+      setBanner(pngMsg,
+        'Your browser blocked the new tab. Long-press the image and choose Save to Photos.',
+        'error');
+    }
+  }
+
+  function exportImage(studentName) {
+    if (imageBusy) {
+      return Promise.reject(new Error('An image is already being built.'));
+    }
+    var name = String(studentName || loadStudentName() || '').trim();
+    if (!name) {
+      openNameDialog();
+      return Promise.reject(new Error('A student name is required.'));
+    }
+
+    imageBusy = true;
+    setBanner(msgEl, 'Building the session image\u2026 this can take a few seconds.', 'info');
+
+    return ensureHtmlToImage()
+      .then(function () {
+        return renderReportImage(name);
+      })
+      .then(function (dataUrl) {
+        imageBusy = false;
+        setBanner(msgEl, 'Session image ready.', 'ok');
+        openPngPreview(dataUrl);
+      })
+      .catch(function (error) {
+        imageBusy = false;
+        var detail = String((error && error.message) || error || '');
+        setBanner(msgEl,
+          'Could not build the PNG on this browser. Try Export PDF instead.' +
+          (detail ? ' (' + detail + ')' : ''), 'error');
+        throw error;
+      });
+  }
+
   function init() {
     if (btnTop) {
       btnTop.addEventListener('click', openNameDialog);
@@ -507,6 +799,9 @@
     }
     if (btnGenerate) {
       btnGenerate.addEventListener('click', confirmExport);
+    }
+    if (btnPngGenerate) {
+      btnPngGenerate.addEventListener('click', confirmPngExport);
     }
     if (btnCancel) {
       btnCancel.addEventListener('click', closeNameDialog);
@@ -518,16 +813,37 @@
         }
       });
     }
+    if (pngClose) {
+      pngClose.addEventListener('click', closePngPreview);
+    }
+    if (pngOpen) {
+      pngOpen.addEventListener('click', openPngInTab);
+    }
+    if (pngShare) {
+      pngShare.addEventListener('click', sharePng);
+    }
+    if (pngModal) {
+      pngModal.addEventListener('click', function (event) {
+        if (event.target === pngModal) {
+          closePngPreview();
+        }
+      });
+    }
     if (nameInput) {
       nameInput.addEventListener('keydown', function (event) {
         if (event.key === 'Enter') {
           event.preventDefault();
-          confirmExport();
+          confirmPngExport();
         }
       });
     }
     document.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape' && modalEl && !modalEl.hidden) {
+      if (event.key !== 'Escape') {
+        return;
+      }
+      if (pngModal && !pngModal.hidden) {
+        closePngPreview();
+      } else if (modalEl && !modalEl.hidden) {
         closeNameDialog();
       }
     });
@@ -535,6 +851,7 @@
     window.BPS = window.BPS || {};
     window.BPS.pdf = {
       exportSession: exportSession,
+      exportImage: exportImage,
       build: buildHtml
     };
   }
