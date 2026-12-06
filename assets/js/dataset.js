@@ -681,6 +681,16 @@
         }
       }).catch(function (error) {
         btn.disabled = false;
+        if (String((error && error.message) || error) === 'unauthorized') {
+          var settings = document.querySelector('.cloud-settings');
+          if (settings) {
+            settings.open = true;
+          }
+          var keyField = $('cloud-key');
+          if (keyField) {
+            keyField.focus();
+          }
+        }
         message($('publish-status'),
           'Published on this device as ' + code + ', but Google Sheets did not accept it (' +
           cloudErrorMessage(error) + '). Students on other devices will not see it until ' +
