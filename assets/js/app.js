@@ -191,6 +191,7 @@
       mode = 'home';
     }
     state.mode = mode;
+    document.body.classList.toggle('is-home', mode === 'home');
 
     Object.keys(panels).forEach(function (key) {
       if (panels[key]) {

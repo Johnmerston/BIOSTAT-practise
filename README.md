@@ -67,7 +67,7 @@ biostatistics-simulator/
 │   │   ├── html-to-image.min.js # report HTML → PNG image
 │   │   └── xlsx.full.min.js  # XLSX parsing (loaded on demand)
 │   │
-│   └── images/
+│   └── images/               # favicons + Home background (source: source-chart.png)
 │
 ├── google-apps-script/
 │   └── Code.gs               # Google Sheets backend for class sync
