@@ -2416,3 +2416,67 @@ select:focus-visible,
     transition: none !important;
   }
 }
+
+/* Mobile workspace chrome: one compact top row and less bottom gap */
+.workspace-home {
+  display: none;
+}
+
+.workspace-title {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+@media (max-width: 640px) {
+  main.container {
+    padding-top: 0.5rem;
+    padding-bottom: 0.3rem;
+  }
+
+  .page-bar {
+    gap: 0.4rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .page-bar .btn-ghost {
+    min-height: 36px;
+    padding: 0.28rem 0.65rem;
+    font-size: 0.84rem;
+  }
+
+  .page-bar-title {
+    font-size: 0.88rem;
+  }
+
+  .workspace-bar {
+    gap: 0.35rem;
+    margin-bottom: 0.45rem;
+  }
+
+  .workspace-bar .btn {
+    flex: none;
+    min-height: 36px;
+    padding: 0.28rem 0.6rem;
+    font-size: 0.8rem;
+  }
+
+  .workspace-title {
+    font-size: 0.88rem;
+  }
+
+  #student-panel.is-workspace > .page-bar {
+    display: none;
+  }
+
+  .workspace-home {
+    display: inline-flex;
+  }
+}
+
+/* Keep exported PDF/PNG tables consistent with the centred dataset view */
+#print-view th,
+#print-view td,
+#image-report th,
+#image-report td {
+  text-align: center;
+}

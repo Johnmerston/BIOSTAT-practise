@@ -96,9 +96,14 @@
       return;
     }
     var rect = layout.getBoundingClientRect();
-    // Leave room for the container's bottom padding so the workspace
-    // fills the viewport without forcing an outer page scroll.
-    var available = window.innerHeight - rect.top - 40;
+    // Leave a small gap on phones so the workspace fills the visible
+    // screen; desktop keeps the container's normal breathing room.
+    var compact = window.matchMedia('(max-width: 640px)').matches;
+    var bottomGap = compact ? 8 : 40;
+    var viewportHeight = (window.visualViewport && window.visualViewport.height)
+      ? window.visualViewport.height
+      : window.innerHeight;
+    var available = viewportHeight - rect.top - bottomGap;
     layout.style.height = Math.max(400, Math.round(available)) + 'px';
   }
 
@@ -106,6 +111,9 @@
 
   function showStudentView(view) {
     state.studentView = view === 'menu' ? 'menu' : 'workspace';
+    if (panels.student) {
+      panels.student.classList.toggle('is-workspace', state.studentView === 'workspace');
+    }
     if (studentMenu) {
       studentMenu.hidden = state.studentView !== 'menu';
     }
@@ -114,6 +122,9 @@
     }
     if (state.studentView === 'workspace') {
       window.requestAnimationFrame(fitPracticalLayout);
+      // The compact mobile header (and its hidden page bar) can settle
+      // one frame later; re-measure once the transition has finished.
+      window.setTimeout(fitPracticalLayout, 300);
     }
   }
 
@@ -372,6 +383,9 @@
 
   window.addEventListener('resize', fitPracticalLayout);
   window.addEventListener('orientationchange', fitPracticalLayout);
+  if (window.visualViewport && window.visualViewport.addEventListener) {
+    window.visualViewport.addEventListener('resize', fitPracticalLayout);
+  }
 
   /* ------------------- Shared module API ---------------------- */
 
