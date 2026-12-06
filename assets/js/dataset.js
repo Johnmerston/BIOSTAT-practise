@@ -632,7 +632,7 @@
       return 'class sync is not configured';
     }
     if (key === 'unauthorized') {
-      return 'the write key is missing or wrong';
+      return 'the write key is missing or wrong — open Class sync → Server settings and enter the WRITE_KEY from your Apps Script project';
     }
     if (key === 'too_large') {
       return 'the dataset is too large';

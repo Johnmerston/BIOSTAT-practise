@@ -131,6 +131,29 @@
     });
   }
 
+  function postPayload(payload) {
+    // Fast path: Apps Script returns a small JSON result and modern
+    // browsers can read it cross-origin. If that is blocked, fall back
+    // to the hidden form + read-back below.
+    return fetch(endpoint(), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ payload: payload }).toString(),
+      redirect: 'follow',
+      cache: 'no-store'
+    }).then(function (response) {
+      return response.text();
+    }).then(function (text) {
+      try {
+        return JSON.parse(text);
+      } catch (err) {
+        return null;
+      }
+    }).catch(function () {
+      return null;
+    });
+  }
+
   function submitPayload(payload) {
     return new Promise(function (resolve) {
       var frameName = 'bpsCloudPost_' + Date.now();
@@ -190,8 +213,18 @@
       return Promise.reject(new Error('too_large'));
     }
 
-    return submitPayload(payload).then(function () {
-      return confirmSaved(code, dataset);
+    return postPayload(payload).then(function (result) {
+      if (result && result.ok) {
+        return { code: code };
+      }
+      if (result && result.ok === false) {
+        throw new Error(result.error || 'save_failed');
+      }
+      // Cross-origin response unavailable: use the form fallback and
+      // confirm by reading the dataset back.
+      return submitPayload(payload).then(function () {
+        return confirmSaved(code, dataset);
+      });
     });
   }
 

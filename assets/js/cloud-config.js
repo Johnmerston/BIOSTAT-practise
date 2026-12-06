@@ -15,6 +15,6 @@
    ========================================================= */
 
 window.BPS_CLOUD = {
-  endpoint: '',
+  endpoint: 'https://script.google.com/macros/s/AKfycbwJ7aJ07Zp72wKliFFpvIA8Zb448oNrWrt44Dn1fiQOpChWIDlGXVqevYTOQYQJ94ax/exec',
   writeKey: ''
 };
