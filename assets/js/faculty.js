@@ -15,7 +15,8 @@
     'bps.calcstate.v1',
     'bps.calc.v1',
     'bps.prefs.v1',
-    'bps.graph.v1'
+    'bps.graph.v1',
+    'bps.analysis.v1'
   ];
 
   /* ---------------- Faculty password gate ----------------

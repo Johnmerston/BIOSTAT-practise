@@ -90,6 +90,10 @@ a {
   padding-bottom: 0.85rem;
 }
 
+.brand {
+  text-align: center;
+}
+
 .brand h1 {
   font-size: 1.12rem;
   font-weight: 700;
@@ -1110,9 +1114,8 @@ input[type="range"] {
 
 @media (min-width: 768px) {
   .header-inner {
-    flex-direction: row;
     align-items: center;
-    justify-content: space-between;
+    gap: 0.6rem;
   }
 
   .brand h1 {
@@ -1167,4 +1170,279 @@ input[type="range"] {
 
 .faculty-bar {
   margin-bottom: 1rem;
+}
+
+/* --------------- Module switcher (Unit I) ----------------- */
+
+.module-bar {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0.35rem 0 1rem;
+  padding-bottom: 0.25rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+.module-btn {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.module-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.module-btn.is-active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+/* ------------------- Session utilities ------------------- */
+
+.util-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--line);
+}
+
+.util-row .btn {
+  flex: 1 1 230px;
+}
+
+#btn-clear-work.is-confirm {
+  background: #b3261e;
+  border-color: #b3261e;
+  color: #fff;
+}
+
+/* ------------------- Analysis modules -------------------- */
+
+.analysis-panel {
+  margin-top: 0.25rem;
+}
+
+.field-hint {
+  margin: 0.3rem 0 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #8a5300;
+}
+
+.field-note {
+  margin: 0.35rem 0 0;
+  padding: 0.45rem 0.6rem;
+  background: #fff8e8;
+  border: 1px solid #f0dca8;
+  border-radius: 8px;
+  font-size: 0.83rem;
+}
+
+.note-box {
+  margin-top: 0.85rem;
+  padding: 0.6rem 0.8rem;
+  background: #fff8e8;
+  border: 1px solid #f0dca8;
+  border-radius: var(--radius);
+  font-size: 0.89rem;
+}
+
+.formula-box {
+  margin: 0.5rem 0 0.9rem;
+  padding: 0.7rem 0.9rem;
+  background: #f6f9ff;
+  border: 1px solid #c3d3ec;
+  border-left: 4px solid var(--primary);
+  border-radius: var(--radius);
+  font-size: 0.95rem;
+  line-height: 1.95;
+  overflow-x: auto;
+}
+
+.formula-box p {
+  margin: 0.15rem 0;
+}
+
+.formula-box .formula-name {
+  font-weight: 700;
+  color: var(--primary-dark);
+  margin-right: 0.4rem;
+}
+
+.step-group {
+  margin: 0 0 0.9rem;
+  padding: 0.65rem 0.85rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.step-group h5 {
+  margin: 0 0 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+}
+
+.step-group ol {
+  margin: 0;
+  padding-left: 1.3rem;
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.step-group li {
+  padding: 0.12rem 0;
+}
+
+.step-group .step-final {
+  font-weight: 700;
+}
+
+/* ---------------------- Print / PDF ----------------====== */
+
+#print-view {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
+  body {
+    display: block;
+    background: #fff;
+  }
+
+  body > *:not(#print-view) {
+    display: none !important;
+  }
+
+  #print-view {
+    display: block !important;
+    color: #000;
+    font-size: 11pt;
+    line-height: 1.5;
+  }
+
+  #print-view h1 {
+    font-size: 20pt;
+    margin: 0 0 0.15rem;
+  }
+
+  #print-view h2 {
+    font-size: 13.5pt;
+    margin: 1.1rem 0 0.4rem;
+    padding-bottom: 0.15rem;
+    border-bottom: 1px solid #999;
+    page-break-after: avoid;
+  }
+
+  #print-view h3 {
+    font-size: 12pt;
+    margin: 0.8rem 0 0.3rem;
+    page-break-after: avoid;
+  }
+
+  #print-view h5 {
+    font-size: 10pt;
+  }
+
+  #print-view p {
+    margin: 0 0 0.5rem;
+  }
+
+  #print-view table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.4rem 0 0.7rem;
+    font-size: 10pt;
+    page-break-inside: avoid;
+  }
+
+  #print-view th,
+  #print-view td {
+    border: 1px solid #bbb;
+    padding: 0.25rem 0.45rem;
+    text-align: left;
+  }
+
+  #print-view th {
+    background: #eef2f8;
+  }
+
+  #print-view img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 0.4rem 0 0.8rem;
+    page-break-inside: avoid;
+  }
+
+  #print-view .pv-meta {
+    color: #444;
+    font-size: 10pt;
+    margin-bottom: 0.6rem;
+  }
+
+  #print-view .pv-foot {
+    margin-top: 1.4rem;
+    padding-top: 0.4rem;
+    border-top: 1px solid #999;
+    font-size: 9pt;
+    color: #666;
+  }
+
+  #print-view .pv-yes {
+    color: #0b5f54;
+    font-weight: 700;
+  }
+
+  #print-view .pv-no {
+    color: #b3261e;
+    font-weight: 700;
+  }
+
+  #print-view .step-group {
+    padding: 0.4rem 0 0.2rem;
+    border: none;
+    background: none;
+    page-break-inside: avoid;
+  }
+
+  #print-view .step-group ol {
+    font-size: 10pt;
+  }
+
+  #print-view .formula-box {
+    background: #f6f6f6;
+    border: 1px solid #999;
+    border-left: 3px solid #333;
+    page-break-inside: avoid;
+  }
+
+  #print-view .note-box,
+  #print-view .field-note {
+    background: #fff;
+    border: 1px solid #999;
+  }
 }

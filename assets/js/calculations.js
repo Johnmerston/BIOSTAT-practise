@@ -28,7 +28,10 @@
     allowedMethods: 'both',   // inclusive / exclusive availability
     allowAddRemove: true,     // students may add or remove intervals
     allowedTypes: ['histogram', 'bar', 'polygon'],  // graph types students may use
-    allowCustomize: true       // students may customise graph appearance
+    allowCustomize: true,     // students may customise graph appearance
+    // Unit I analysis modules students may use (frequency
+    // distribution is always available)
+    analyses: { ct: true, disp: true, cv: true, sem: true }
   };
 
   var settings;
@@ -83,6 +86,11 @@
     if (allowedTypes.length === 0) {
       allowedTypes = ['histogram', 'bar', 'polygon'];
     }
+    var storedAnalyses = stored.analyses || {};
+    var analyses = {};
+    ['ct', 'disp', 'cv', 'sem'].forEach(function (key) {
+      analyses[key] = storedAnalyses[key] !== false;
+    });
     return {
       validation: stored.validation !== false,
       attempts: Number.isInteger(stored.attempts) && stored.attempts > 0 ? stored.attempts : 0,
@@ -98,7 +106,8 @@
         : 'both',
       allowAddRemove: stored.allowAddRemove !== false,
       allowedTypes: allowedTypes,
-      allowCustomize: stored.allowCustomize !== false
+      allowCustomize: stored.allowCustomize !== false,
+      analyses: analyses
     };
   }
 
@@ -420,6 +429,15 @@
       settings.allowCustomize = this.checked;
       persistSettings(false);
     });
+
+    // Unit I analysis module visibility (frequency distribution stays on)
+    ['set-an-ct', 'set-an-disp', 'set-an-cv', 'set-an-sem'].forEach(function (id) {
+      $(id).addEventListener('change', function () {
+        var key = id.replace('set-an-', '');
+        settings.analyses[key] = this.checked;
+        persistSettings(false);
+      });
+    });
   }
 
   function onTypeSettingChange(changed) {
@@ -462,6 +480,10 @@
     $('set-type-bar').checked = settings.allowedTypes.indexOf('bar') !== -1;
     $('set-type-polygon').checked = settings.allowedTypes.indexOf('polygon') !== -1;
     $('set-customize').checked = settings.allowCustomize;
+    $('set-an-ct').checked = settings.analyses.ct;
+    $('set-an-disp').checked = settings.analyses.disp;
+    $('set-an-cv').checked = settings.analyses.cv;
+    $('set-an-sem').checked = settings.analyses.sem;
 
     $('btn-submit-calc').addEventListener('click', submit);
 

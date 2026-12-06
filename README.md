@@ -1,8 +1,10 @@
-# Biostatistics Practical Simulator
+# Biostatistics
 
-A mobile-first, interactive web application that helps postgraduate students learn and
-practise descriptive statistics — frequency distribution and graphical representation of
-data — in an environment that simulates a biostatistics practical examination.
+A mobile-first, interactive web application — **Built by JM** — that helps postgraduate
+students learn and practise descriptive statistics: frequency distribution, graphical
+representation of data, and the Unit I analysis measures (central tendency, dispersion,
+coefficient of variation and standard error), in an environment that simulates a
+biostatistics practical examination.
 
 The application runs **entirely on the client side**: no backend, no database, no API keys.
 It is designed to be hosted on **GitHub Pages**.
@@ -11,9 +13,12 @@ It is designed to be hosted on **GitHub Pages**.
 
 | Section | Description |
 |---|---|
-| **Faculty Dashboard** | Password-protected: generate random datasets, upload CSV/XLSX files, configure exercise settings and distribute datasets to students (via direct display or a shareable URL). Only devices that have entered the faculty password stay unlocked. |
+| **Faculty Dashboard** | Password-protected: generate random datasets, upload CSV/XLSX files, configure exercise settings and distribute datasets to students (via direct display or a shareable URL). Only devices that have entered the faculty password stay unlocked. Faculty can enable or disable each Unit I analysis module individually. |
 | **Student Workspace** | Step-by-step flow: read the dataset, manually calculate X<sub>min</sub>, X<sub>max</sub>, range R, number of class intervals K (square-root method, K = &radic;n rounded to the nearest whole number) and class width h, then build inclusive or exclusive class intervals and produce a frequency distribution table. |
+| **Unit I analysis modules** | Four clickable modules alongside the frequency distribution: **Central Tendency** (mean, median, mode), **Dispersion** (min, max, range, variance, SD), **Coefficient of Variation** (CV % with interpretation) and **Standard Error** (SEM, sample versus population basis). Students calculate every value by hand and submit for automated evaluation; wrong answers receive a hint explaining the likely mistake, and each submission reveals the formulae with a step-by-step breakdown. Each module works from the raw observations or from the student's frequency distribution wherever that is mathematically applicable. |
 | **Graph Generator** | Histogram, bar graph and frequency polygon generated from the student's own class intervals and frequencies, with full customisation and PNG/CSV export. |
+| **Session report (PDF)** | One click compiles the whole work session — dataset, manual calculations, frequency table, every submitted analysis with answers, hints, formulae and working, plus the plots — into a print view; the browser's *Save as PDF* produces the file. Nothing leaves the device. |
+| **Start fresh** | A two-click *clear my work* option wipes saved answers and progress so a student can restart with the pushed dataset, while keeping the published dataset and faculty configuration. |
 
 ## Technology stack
 
@@ -44,7 +49,9 @@ biostatistics-simulator/
 │   │   ├── charts.js         # canvas chart engine           (Phase 6)
 │   │   ├── graphs.js         # graph panel controls          (Phase 6)
 │   │   ├── export.js         # PNG and CSV export            (Phase 8)
-│   │   └── faculty.js        # password gate + faculty config  (Phase 9)
+│   │   ├── faculty.js        # password gate + faculty config  (Phase 9)
+│   │   ├── analysis.js       # Unit I analysis modules (manual grading, hints)
+│   │   └── pdf.js            # full-session PDF/print report
 │   │
 │   ├── vendor/
 │   │   ├── papaparse.min.js  # CSV parsing
@@ -55,7 +62,8 @@ biostatistics-simulator/
 ├── test-datasets/            # sample CSV files for trying the upload
 │   ├── sample-single.csv
 │   ├── sample-xy.csv
-│   └── sample-missing.csv
+│   ├── sample-missing.csv
+│   └── sample-stats.csv      # 12 values for the Unit I analysis modules
 │
 ├── R-reference/
 │   ├── histogram.R
@@ -80,6 +88,9 @@ completed and verified before the next begins.
 - [x] **Phase 8** — PNG and CSV export
 - [x] **Phase 9** — Faculty configuration
 - [x] **Phase 10** — Testing and GitHub Pages deployment
+- [x] **Unit I extension** — analysis modules (central tendency, dispersion, CV, standard
+  error) with manual grading, hints, formulae and step breakdowns, raw/grouped data
+  sources, faculty module toggles, full-session PDF export and a clear-cache option
 
 ## Running locally
 

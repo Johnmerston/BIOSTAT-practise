@@ -345,13 +345,15 @@
     };
   }
 
-  function buildSpec() {
+  // forcedType lets the PDF session export render any permitted
+  // graph type without changing the student's current selection.
+  function buildSpec(forcedType) {
     var data = window.BPS.frequency.getData();
     if (!data || !data.rows.length) {
       return null;
     }
 
-    var type = state.type;
+    var type = forcedType || state.type;
     var style = baseStyle();
     var i;
 
@@ -684,6 +686,9 @@
   window.BPS = window.BPS || {};
   window.BPS.graphs = {
     getSpec: buildSpec,
+    getSpecFor: function (type) {
+      return buildSpec(type);
+    },
     getDims: function () {
       return { width: state.width, height: state.height };
     },

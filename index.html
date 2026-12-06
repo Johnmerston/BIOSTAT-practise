@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Interactive biostatistics practical simulator for frequency distribution and graphical representation of data.">
+  <meta name="description" content="Interactive biostatistics practical exercises: frequency distribution, graphs and Unit I statistical analyses.">
   <meta name="color-scheme" content="light">
-  <title>Biostatistics Practical Simulator</title>
+  <title>Biostatistics</title>
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
@@ -14,8 +14,8 @@
   <header class="app-header">
     <div class="container header-inner">
       <div class="brand">
-        <h1>Biostatistics Practical Simulator</h1>
-        <p>Frequency distribution &amp; graphical representation — practical exam practice</p>
+        <h1>Biostatistics</h1>
+        <p>Built by JM</p>
       </div>
 
       <nav class="mode-switch" role="tablist" aria-label="Primary sections">
@@ -260,6 +260,32 @@
              and export images, but the title, colour, axis and layout controls are hidden.</p>
         </div>
 
+        <h4 class="subhead">Unit I analysis modules</h4>
+
+        <div class="field">
+          <span class="field-label" id="set-analyses-label">Analyses students may use</span>
+          <div class="check-row" role="group" aria-labelledby="set-analyses-label">
+            <label class="check">
+              <input type="checkbox" id="set-an-ct" checked>
+              <span>Central Tendency</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" id="set-an-disp" checked>
+              <span>Dispersion</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" id="set-an-cv" checked>
+              <span>Coefficient of Variation</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" id="set-an-sem" checked>
+              <span>Standard Error</span>
+            </label>
+          </div>
+          <p class="hint">The frequency-distribution module is always available. Disabled
+             modules are hidden from the student workspace.</p>
+        </div>
+
         <p class="hint">Default conventions: K&nbsp;=&nbsp;&radic;n rounded to the
            nearest whole number, h&nbsp;=&nbsp;R/K rounded up.</p>
 
@@ -287,6 +313,21 @@
              aria-labelledby="tab-student" tabindex="-1">
       <h2 class="section-title">Student Workspace</h2>
 
+      <!-- Practical module switcher -->
+      <div class="module-bar" id="module-bar" role="tablist" aria-label="Practical modules">
+        <button type="button" class="module-btn is-active" role="tab"
+                data-module="freq" aria-selected="true">Frequency Distribution</button>
+        <button type="button" class="module-btn" role="tab"
+                data-module="ct" aria-selected="false">Central Tendency</button>
+        <button type="button" class="module-btn" role="tab"
+                data-module="disp" aria-selected="false">Dispersion</button>
+        <button type="button" class="module-btn" role="tab"
+                data-module="cv" aria-selected="false">Coefficient of Variation</button>
+        <button type="button" class="module-btn" role="tab"
+                data-module="sem" aria-selected="false">Standard Error</button>
+      </div>
+
+      <div id="freq-module">
       <!-- Progress indicator -->
       <div class="progress-block">
         <div class="progress-meta">
@@ -559,6 +600,16 @@
             </div>
             <div class="msg" id="export-msg" hidden></div>
           </div>
+
+          <h4 class="subheading">Full session report</h4>
+          <p class="hint">
+            Export everything you have done — dataset, calculations, class intervals,
+            frequency table, analysis answers with feedback, and your plots — as a single
+            PDF through your browser&rsquo;s print dialog (choose &ldquo;Save as PDF&rdquo;).
+          </p>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="btn-session-pdf-2">Export session as PDF</button>
+          </div>
         </section>
 
       </div><!-- /step-panels -->
@@ -568,6 +619,72 @@
         <button type="button" class="btn btn-secondary" id="btn-prev" disabled>Back</button>
         <button type="button" class="btn btn-primary" id="btn-next">Next</button>
       </div>
+      </div><!-- /#freq-module -->
+
+      <!-- =================== ANALYSIS MODULES =================== -->
+      <div class="analysis-panel card" id="analysis-panel" hidden>
+        <h3 id="an-title">Central Tendency</h3>
+        <p id="an-intro"></p>
+
+        <div class="calc-status">
+          <span class="calc-chip" id="an-mode">Validation on</span>
+          <span class="calc-chip" id="an-attempts">Unlimited attempts</span>
+        </div>
+
+        <p class="msg" id="an-nods" hidden>
+          Waiting for a dataset — ask your faculty to publish one, or open a shared link.
+        </p>
+
+        <fieldset class="field fieldset" id="an-source-field">
+          <legend>Data source</legend>
+          <label class="radio">
+            <input type="radio" name="an-source" value="raw" checked>
+            <span><strong>Raw observations</strong> — calculate from the individual values</span>
+          </label>
+          <label class="radio">
+            <input type="radio" name="an-source" value="grouped">
+            <span><strong>Frequency distribution</strong> — calculate from your class intervals
+                  and frequencies</span>
+          </label>
+        </fieldset>
+        <p class="msg" id="an-source-note" hidden></p>
+
+        <fieldset class="field fieldset" id="an-basis-field" hidden>
+          <legend>Basis of calculation</legend>
+          <label class="radio">
+            <input type="radio" name="an-basis" value="sample" checked>
+            <span><strong>Sample</strong> — divide by n &minus; 1 (use s, s<sup>2</sup>)</span>
+          </label>
+          <label class="radio">
+            <input type="radio" name="an-basis" value="population">
+            <span><strong>Population</strong> — divide by n (use &sigma;, &sigma;<sup>2</sup>)</span>
+          </label>
+        </fieldset>
+
+        <div class="grid-2" id="an-fields"></div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="btn-an-submit" disabled>Submit answers</button>
+        </div>
+
+        <div class="feedback" id="an-feedback" role="status" hidden></div>
+
+        <div id="an-steps" hidden>
+          <h4 class="subheading">Formulae &amp; step-by-step breakdown</h4>
+          <div class="formula-box" id="an-formula"></div>
+          <div id="an-step-groups"></div>
+          <div class="note-box" id="an-interpretation" hidden></div>
+        </div>
+
+        <p class="hint" id="an-footnote">Your entries are saved on this device automatically as you type.</p>
+      </div>
+
+      <!-- Session utilities -->
+      <div class="util-row">
+        <button type="button" class="btn btn-secondary" id="btn-session-pdf">Export session as PDF</button>
+        <button type="button" class="btn btn-secondary" id="btn-clear-work">Start fresh (clear my work)</button>
+      </div>
+      <p class="msg" id="util-msg" role="status" hidden></p>
     </section>
 
     <!-- =================== GRAPH GENERATOR =================== -->
@@ -839,7 +956,7 @@
 
   <!-- ======================= FOOTER ======================= -->
   <footer class="app-footer">
-    <p>Biostatistics Practical Simulator &middot; Runs entirely in your browser &middot; No data leaves this device</p>
+    <p>Biostatistics &middot; Runs entirely in your browser &middot; No data leaves this device</p>
   </footer>
 
   <script src="assets/vendor/papaparse.min.js"></script>
@@ -852,5 +969,10 @@
   <script src="assets/js/graphs.js"></script>
   <script src="assets/js/export.js"></script>
   <script src="assets/js/faculty.js"></script>
+  <script src="assets/js/analysis.js"></script>
+  <script src="assets/js/pdf.js"></script>
+
+  <!-- Print-only session report (populated on demand by pdf.js) -->
+  <div id="print-view" aria-hidden="true"></div>
 </body>
 </html>
