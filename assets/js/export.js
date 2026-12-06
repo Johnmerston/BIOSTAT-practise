@@ -8,8 +8,8 @@
 (function () {
   'use strict';
 
-  var MIN_EXPORT_W = 1920;
-  var MIN_EXPORT_H = 1080;
+  var MIN_EXPORT_W = 3840;
+  var MIN_EXPORT_H = 2160;
 
   /* ------------------------- Elements ---------------------- */
 

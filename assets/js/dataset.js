@@ -18,6 +18,7 @@
   var upload = null;           // parsed upload: { headers, rows, fileName }
   var studentExpanded = false; // student table expand state
   var studentRowCount = 0;
+  var stripStep = 1;           // current practical step (K/h switched at 4)
 
   /* ------------------------- Helpers ------------------------- */
 
@@ -894,6 +895,55 @@
 
   /* =================== STUDENT DATASET VIEW =================== */
 
+  // The strip shows the raw observations while students are reading
+  // the dataset, then switches to their K and h once they reach the
+  // class-interval step.
+  function calcValue(id) {
+    var data = (window.BPS && window.BPS.readJSON)
+      ? (window.BPS.readJSON('bps.calc.v1') || {})
+      : {};
+    var raw = data[id];
+    if (raw === undefined || raw === null || String(raw).trim() === '') {
+      return '\u2014';
+    }
+    return String(raw).trim();
+  }
+
+  function updateStripMode() {
+    var khWrap = $('strip-kh');
+    var scroll = $('strip-scroll');
+    var hint = $('strip-hint');
+    var count = $('strip-count');
+    if (!khWrap || !scroll) {
+      return;
+    }
+
+    var step = stripStep;
+    if (window.BPS && window.BPS.getState) {
+      step = Number(window.BPS.getState().step) || step;
+    }
+    var showKh = step >= 4;
+
+    khWrap.hidden = !showKh;
+    scroll.hidden = showKh;
+    if (hint) {
+      hint.hidden = showKh;
+    }
+    if (count) {
+      count.hidden = showKh;
+    }
+
+    if (showKh) {
+      $('strip-k').textContent = calcValue('in-k');
+      $('strip-h').textContent = calcValue('in-h');
+    }
+  }
+
+  function setStripStep(step) {
+    stripStep = Number(step) || 1;
+    updateStripMode();
+  }
+
   // Top-of-workspace raw data strip: every observation in a single
   // row, scrolled left to right, with the Test ID always in view.
   function renderStrip(ds) {
@@ -937,6 +987,7 @@
     $('strip-body').innerHTML = rows;
     $('strip-scroll').scrollLeft = 0;
     strip.hidden = false;
+    updateStripMode();
   }
 
   // Compact dataset summary on the student module menu so the Test ID
@@ -1222,6 +1273,7 @@
     window.BPS.dataset = window.BPS.dataset || {};
     window.BPS.dataset.applyRemote = applyRemote;
     window.BPS.dataset.getCurrent = loadDataset;
+    window.BPS.dataset.setStep = setStripStep;
   }
 
   init();

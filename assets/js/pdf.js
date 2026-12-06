@@ -22,7 +22,6 @@
     return document.getElementById('print-view');
   }
   var btnTop = document.getElementById('btn-session-pdf');
-  var btnStep = document.getElementById('btn-session-pdf-2');
   var msgEl = document.getElementById('util-msg');
   var modalEl = document.getElementById('pdf-modal');
   var nameInput = document.getElementById('pdf-student-name');
@@ -336,7 +335,7 @@
     var ok = charts.render(canvas, spec, {
       width: 800,
       height: 450,
-      pixelRatio: 1.5
+      pixelRatio: 3
     });
     if (!ok) {
       return null;
@@ -613,7 +612,7 @@
       var height = Math.max(1, node.offsetHeight);
       // Keep the canvas inside the area most mobile browsers can handle,
       // and below Safari's per-dimension canvas limit.
-      var ratio = 1.25;
+      var ratio = 2;
       var maxArea = 16000000;
       var maxDim = 8192;
       if (width * height * ratio * ratio > maxArea) {
@@ -625,7 +624,7 @@
       if (width * ratio > maxDim) {
         ratio = maxDim / width;
       }
-      ratio = Math.max(0.5, Math.min(1.5, ratio));
+      ratio = Math.max(0.5, Math.min(2, ratio));
 
       return window.htmlToImage.toPng(node, {
         backgroundColor: '#ffffff',
@@ -794,9 +793,6 @@
   function init() {
     if (btnTop) {
       btnTop.addEventListener('click', openNameDialog);
-    }
-    if (btnStep) {
-      btnStep.addEventListener('click', openNameDialog);
     }
     if (btnGenerate) {
       btnGenerate.addEventListener('click', confirmExport);

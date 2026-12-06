@@ -263,6 +263,10 @@
     if (!opts || !opts.silent) {
       window.scrollTo(0, 0);
     }
+    if (window.BPS && window.BPS.dataset &&
+        typeof window.BPS.dataset.setStep === 'function') {
+      window.BPS.dataset.setStep(target);
+    }
     saveSession();
   }
 
@@ -310,7 +314,13 @@
 
   modeTargets.forEach(function (btn) {
     btn.addEventListener('click', function () {
-      setMode(btn.getAttribute('data-mode-target'));
+      var target = btn.getAttribute('data-mode-target');
+      var view = btn.getAttribute('data-mode-view');
+      setMode(target, view ? { view: view } : undefined);
+      var step = btn.getAttribute('data-export-step');
+      if (step) {
+        goToStep(Number(step));
+      }
     });
   });
 
