@@ -92,8 +92,9 @@
 
   /* ------------------------- Elements ---------------------- */
 
-  var panel = document.getElementById('graph-panel');
+  var panel = document.querySelector('[data-step-panel="6"]');
   var emptyState = document.getElementById('graph-empty');
+  var notRequired = document.getElementById('graph-not-required');
   var workspace = document.getElementById('graph-workspace');
   var canvas = document.getElementById('graph-canvas');
   var meta = document.getElementById('graph-meta');
@@ -156,9 +157,7 @@
     margin: document.getElementById('gc-margin'),
     marginVal: document.getElementById('gc-margin-val'),
     width: document.getElementById('gc-width'),
-    height: document.getElementById('gc-height'),
-    /* Actions */
-    reset: document.getElementById('gc-reset')
+    height: document.getElementById('gc-height')
   };
 
   /* ------------------------- Helpers ----------------------- */
@@ -274,9 +273,26 @@
     };
   }
 
+  function publishedPlots() {
+    var ds = readDataset();
+    if (ds && ds.testConfig && Array.isArray(ds.testConfig.plots)) {
+      return ds.testConfig.plots;
+    }
+    return null;
+  }
+
+  function allowedGraphTypes() {
+    var plots = publishedPlots();
+    if (plots) {
+      return plots;
+    }
+    var settings = getSettings();
+    return Array.isArray(settings.allowedTypes) ? settings.allowedTypes : [];
+  }
+
   function applyPermissions() {
     var settings = getSettings();
-    var allowed = settings.allowedTypes;
+    var allowed = allowedGraphTypes();
 
     typeButtons.forEach(function (btn) {
       btn.hidden = allowed.indexOf(btn.getAttribute('data-graph-type')) === -1;
@@ -290,10 +306,7 @@
 
     var controls = document.getElementById('graph-controls');
     if (controls) {
-      controls.hidden = !settings.allowCustomize;
-    }
-    if (fields.reset) {
-      fields.reset.hidden = !settings.allowCustomize;
+      controls.hidden = !settings.allowCustomize || allowed.length === 0;
     }
 
     applyTypeToUI();
@@ -461,6 +474,23 @@
       return;
     }
 
+    var testPlots = publishedPlots();
+    if (testPlots && testPlots.length === 0) {
+      emptyState.hidden = true;
+      workspace.hidden = true;
+      if (notRequired) {
+        notRequired.hidden = false;
+      }
+      if (state.rendered) {
+        state.rendered = false;
+        save();
+      }
+      return;
+    }
+    if (notRequired) {
+      notRequired.hidden = true;
+    }
+
     var data = window.BPS.frequency.getData();
     var hasData = !!data && !!data.rows.length;
 
@@ -609,15 +639,6 @@
         applyStateToFields();
         render();
       });
-    });
-
-    fields.reset.addEventListener('click', function () {
-      var keepType = state.type;
-      state = Object.assign({}, DEFAULTS, { type: keepType });
-      save();
-      applyStateToFields();
-      applyTypeToUI();
-      render();
     });
 
     // Data changes

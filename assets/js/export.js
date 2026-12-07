@@ -236,9 +236,24 @@
 
   /* ------------------------ State UI ----------------------- */
 
+  function expectedPlots() {
+    var ds = (window.BPS && window.BPS.dataset && window.BPS.dataset.getCurrent)
+      ? window.BPS.dataset.getCurrent()
+      : null;
+    if (ds && ds.testConfig && Array.isArray(ds.testConfig.plots)) {
+      return ds.testConfig.plots;
+    }
+    return null;
+  }
+
   function refresh() {
     var data = getData();
     var has = !!data;
+    var api = graphApi();
+    var plots = expectedPlots();
+    var hasPlots = !plots || plots.length > 0;
+    var rendered = !api || typeof api.hasRendered !== 'function' || api.hasRendered();
+    var canPlot = has && hasPlots && rendered;
 
     if (emptyEl) {
       emptyEl.hidden = has;
@@ -246,8 +261,12 @@
     if (readyEl) {
       readyEl.hidden = !has;
     }
+    if (btnPng) {
+      btnPng.hidden = !canPlot;
+      btnPng.disabled = !canPlot;
+    }
     if (btnGraphPng) {
-      btnGraphPng.disabled = !has;
+      btnGraphPng.disabled = !canPlot;
     }
     if (!has) {
       hideMsg(msgEl);
@@ -259,17 +278,18 @@
     hideMsg(graphMsgEl);
 
     if (summaryEl) {
-      var api = graphApi();
       var spec = api ? api.getSpec() : null;
       var size = exportSize();
       var bits = [];
-      if (spec) {
+      if (canPlot && spec) {
         bits.push(api.getTypeName());
         bits.push(spec.classCount + (spec.classCount === 1 ? ' class' : ' classes'));
         bits.push(spec.total + ' observations');
+        bits.push('PNG ' + size.w + ' \u00d7 ' + size.h + ' px');
       }
-      bits.push('PNG ' + size.w + ' \u00d7 ' + size.h + ' px');
-      summaryEl.textContent = bits.join(' \u00b7 ');
+      summaryEl.textContent = bits.length
+        ? bits.join(' \u00b7 ')
+        : 'Frequency table ready for CSV download.';
     }
   }
 

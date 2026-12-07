@@ -654,6 +654,56 @@
       return;
     }
     ensureTestId(staged);
+
+    var topicIds = ['freq', 'ct', 'disp', 'cv', 'sem'];
+    var topicBoxes = topicIds.map(function (id) {
+      return document.getElementById('new-topic-' + id);
+    });
+    var topics = [];
+    if (topicBoxes.some(function (box) { return !!box; })) {
+      topics = topicIds.filter(function (id, index) {
+        return topicBoxes[index] && topicBoxes[index].checked;
+      });
+    } else {
+      var analysisSettings = (window.BPS && window.BPS.settings)
+        ? window.BPS.settings.get()
+        : null;
+      topics.push('freq');
+      if (analysisSettings && analysisSettings.analyses) {
+        topicIds.slice(1).forEach(function (id) {
+          if (analysisSettings.analyses[id] !== false) {
+            topics.push(id);
+          }
+        });
+      } else {
+        topics = topicIds.slice();
+      }
+    }
+
+    var plotIds = ['histogram', 'bar', 'polygon'];
+    var plotBoxes = plotIds.map(function (id) {
+      return document.getElementById('new-plot-' + id);
+    });
+    var plots = [];
+    if (plotBoxes.some(function (box) { return !!box; })) {
+      plots = plotIds.filter(function (id, index) {
+        return plotBoxes[index] && plotBoxes[index].checked;
+      });
+    } else {
+      var graphSettings = (window.BPS && window.BPS.settings)
+        ? window.BPS.settings.get()
+        : null;
+      plots = graphSettings && Array.isArray(graphSettings.allowedTypes)
+        ? graphSettings.allowedTypes.slice()
+        : plotIds.slice();
+    }
+
+    staged.testConfig = {
+      topics: topics,
+      plots: plots,
+      createdAt: new Date().toISOString()
+    };
+
     var saved = saveDataset(staged);
     if (!saved) {
       message($('publish-status'),
@@ -666,6 +716,7 @@
     var code = staged.testId;
     showClassCode(code);
     document.dispatchEvent(new CustomEvent('bps:dataset-published', { detail: staged }));
+    document.dispatchEvent(new CustomEvent('bps:test-published', { detail: staged }));
 
     var cloud = window.BPS && window.BPS.cloud;
     if (cloud && typeof cloud.isConfigured === 'function' && cloud.isConfigured()) {

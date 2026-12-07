@@ -36,7 +36,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="assets/images/favicon-192.png">
   <link rel="icon" type="image/png" sizes="512x512" href="assets/images/favicon-512.png">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/images/apple-touch-icon.png">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261206-15">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261206-16">
 </head>
 <body>
 
@@ -115,6 +115,65 @@
         <button type="button" class="btn btn-secondary" id="btn-faculty-lock">Lock dashboard</button>
       </div>
 
+      <!-- ---------- Saved tests ---------- -->
+      <div class="card" id="faculty-tests-card">
+        <div class="faculty-tests-head">
+          <div>
+            <h3>Saved tests</h3>
+            <p class="hint">Datasets already published to your class sheet.</p>
+          </div>
+          <button type="button" class="btn btn-ghost" id="btn-refresh-tests">Refresh</button>
+        </div>
+        <div class="faculty-test-list" id="faculty-test-list">
+          <p class="hint">Loading saved tests&hellip;</p>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="btn-new-test">Create new test</button>
+        </div>
+        <p class="msg" id="faculty-tests-msg" role="status" hidden></p>
+      </div>
+
+      <!-- ---------- New test setup ---------- -->
+      <div class="card" id="new-test-wizard" hidden>
+        <h3>Create a new test</h3>
+        <p>Choose the topics this test should cover. You can change the selection
+           before publishing.</p>
+
+        <div class="check-row" role="group" aria-labelledby="new-topics-label">
+          <span class="field-label" id="new-topics-label">Topics on this test</span>
+          <label class="check">
+            <input type="checkbox" id="new-topic-freq" checked>
+            <span>Frequency Distribution</span>
+          </label>
+          <label class="check">
+            <input type="checkbox" id="new-topic-ct" checked>
+            <span>Central Tendency</span>
+          </label>
+          <label class="check">
+            <input type="checkbox" id="new-topic-disp" checked>
+            <span>Dispersion</span>
+          </label>
+          <label class="check">
+            <input type="checkbox" id="new-topic-cv" checked>
+            <span>Coefficient of Variation</span>
+          </label>
+          <label class="check">
+            <input type="checkbox" id="new-topic-sem" checked>
+            <span>Standard Error</span>
+          </label>
+        </div>
+        <p class="hint">The frequency workspace is always used to read and explore the
+           dataset; the other topics control which analysis modules appear.</p>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="btn-new-test-continue">
+            Continue to dataset
+          </button>
+        </div>
+        <p class="msg" id="new-test-msg" role="status" hidden></p>
+      </div>
+
+      <div id="new-test-builder" hidden>
       <!-- ---------- Dataset Generator ---------- -->
       <div class="card" id="generator-card">
         <h3>Dataset Generator</h3>
@@ -208,8 +267,26 @@
 
         <p class="msg" id="preview-warning" hidden></p>
 
+        <h4 class="subhead">Plots expected from students</h4>
+        <div class="check-row" role="group" aria-labelledby="new-plots-label">
+          <span class="field-label" id="new-plots-label">Plots on this test</span>
+          <label class="check">
+            <input type="checkbox" id="new-plot-histogram" checked>
+            <span>Histogram</span>
+          </label>
+          <label class="check">
+            <input type="checkbox" id="new-plot-bar" checked>
+            <span>Bar graph</span>
+          </label>
+          <label class="check">
+            <input type="checkbox" id="new-plot-polygon" checked>
+            <span>Frequency polygon</span>
+          </label>
+        </div>
+        <p class="hint">Optional. Leave all off if this test has no graph question.</p>
+
         <div class="btn-row btn-row-top">
-          <button type="button" class="btn btn-primary" id="btn-publish">Publish to student workspace</button>
+          <button type="button" class="btn btn-primary" id="btn-publish">Publish test code to students</button>
           <button type="button" class="btn btn-secondary" id="btn-share">Copy shareable link</button>
         </div>
 
@@ -233,7 +310,26 @@
             Open student workspace
           </button>
         </div>
+
+        <div class="faculty-copy" id="faculty-copy-panel" hidden>
+          <div class="faculty-copy-head">
+            <span class="faculty-copy-badge">Faculty Copy</span>
+            <span id="faculty-copy-meta"></span>
+          </div>
+          <p class="hint">This answer sheet contains the test code and date and the
+             expected results for the selected topics.</p>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="btn-faculty-png">
+              Download PNG
+            </button>
+            <button type="button" class="btn btn-secondary" id="btn-faculty-pdf">
+              Download PDF
+            </button>
+          </div>
+          <p class="msg" id="faculty-copy-msg" role="status" hidden></p>
+        </div>
       </div>
+      </div><!-- /#new-test-builder -->
 
       <!-- ---------- Class sync ---------- -->
       <div class="card" id="cloud-card">
@@ -334,9 +430,9 @@
           </div>
         </div>
 
-        <h4 class="subhead">Graph permissions</h4>
+        <h4 class="subhead" hidden>Graph permissions</h4>
 
-        <div class="field">
+        <div class="field" hidden>
           <span class="field-label" id="set-types-label">Graph types students may use</span>
           <div class="check-row" role="group" aria-labelledby="set-types-label">
             <label class="check">
@@ -365,9 +461,9 @@
              and export images, but the title, colour, axis and layout controls are hidden.</p>
         </div>
 
-        <h4 class="subhead">Unit I analysis modules</h4>
+        <h4 class="subhead" hidden>Unit I analysis modules</h4>
 
-        <div class="field">
+        <div class="field" hidden>
           <span class="field-label" id="set-analyses-label">Analyses students may use</span>
           <div class="check-row" role="group" aria-labelledby="set-analyses-label">
             <label class="check">
@@ -398,7 +494,7 @@
       </div>
 
       <!-- ---------- New practical exercise ---------- -->
-      <div class="card" id="new-exercise-card">
+      <div class="card" id="new-exercise-card" hidden>
         <h3>New Practical Exercise</h3>
         <p>Start a fresh exercise for your class: clears the published dataset, student
            intervals, calculation entries and graph, while keeping the settings configured
@@ -779,132 +875,9 @@
         <section class="step-panel card" data-step-panel="6" aria-label="Graph Generator" hidden>
           <h3>Graph generator</h3>
           <p>
-            Build a histogram, bar graph or frequency polygon from your frequency table,
-            adjust the appearance to your liking, then export the result.
+            Build the graph required for this test from your frequency table and adjust its
+            appearance. Use <strong>Next: Export</strong> below when you are ready.
           </p>
-          <button type="button" class="btn btn-primary" data-mode-target="graph">Open graph generator</button>
-        </section>
-
-        <!-- Step 7: Export -->
-        <section class="step-panel card" data-step-panel="7" aria-label="Export" hidden>
-          <h3>Export</h3>
-          <p>
-            Download your finished graph as a high-resolution PNG image and your frequency
-            distribution table as a CSV file for submission.
-          </p>
-
-          <div class="empty" id="export-empty">
-            <strong>Nothing to export yet.</strong>
-            <span>Complete your frequency table and generate a graph first.</span>
-            <div class="btn-row" style="justify-content:center">
-              <button type="button" class="btn btn-primary" data-goto-step="5">Go to frequency table</button>
-            </div>
-          </div>
-
-          <div id="export-ready" hidden>
-            <div class="msg" data-kind="info" id="export-summary"></div>
-            <div class="btn-row">
-              <button type="button" class="btn btn-primary" id="btn-export-png">Export graph (PNG)</button>
-              <button type="button" class="btn btn-secondary" id="btn-export-csv">Download frequency table (CSV)</button>
-            </div>
-            <div class="msg" id="export-msg" hidden></div>
-          </div>
-
-          <p class="hint">The full session report — including your analyses and plots — is
-             available from <strong>Export session</strong> below.</p>
-        </section>
-
-      </div><!-- /step-panels -->
-
-      <!-- Step controls -->
-      <div class="step-controls">
-        <button type="button" class="btn btn-secondary" id="btn-prev" disabled>Back</button>
-        <button type="button" class="btn btn-primary" id="btn-next">Next</button>
-      </div>
-      </div><!-- /#freq-module -->
-
-      <!-- =================== ANALYSIS MODULES =================== -->
-      <div class="analysis-panel card" id="analysis-panel" hidden>
-        <h3 id="an-title">Central Tendency</h3>
-        <p id="an-intro"></p>
-
-        <div class="calc-status">
-          <span class="calc-chip" id="an-mode">Validation on</span>
-          <span class="calc-chip" id="an-attempts">Unlimited attempts</span>
-        </div>
-
-        <p class="msg" id="an-nods" hidden>
-          Waiting for a dataset — ask your faculty to publish one, or open a shared link.
-        </p>
-
-        <fieldset class="field fieldset" id="an-source-field">
-          <legend>Data source</legend>
-          <label class="radio">
-            <input type="radio" name="an-source" value="raw" checked>
-            <span><strong>Raw observations</strong> — calculate from the individual values</span>
-          </label>
-          <label class="radio">
-            <input type="radio" name="an-source" value="grouped">
-            <span><strong>Frequency distribution</strong> — calculate from your class intervals
-                  and frequencies</span>
-          </label>
-        </fieldset>
-        <p class="msg" id="an-source-note" hidden></p>
-
-        <fieldset class="field fieldset" id="an-basis-field" hidden>
-          <legend>Basis of calculation</legend>
-          <label class="radio">
-            <input type="radio" name="an-basis" value="sample" checked>
-            <span><strong>Sample</strong> — divide by n &minus; 1 (use s, s<sup>2</sup>)</span>
-          </label>
-          <label class="radio">
-            <input type="radio" name="an-basis" value="population">
-            <span><strong>Population</strong> — divide by n (use &sigma;, &sigma;<sup>2</sup>)</span>
-          </label>
-        </fieldset>
-
-        <div class="grid-2" id="an-fields"></div>
-
-        <div class="btn-row">
-          <button type="button" class="btn btn-primary" id="btn-an-submit" disabled>Submit answers</button>
-        </div>
-
-        <div class="feedback" id="an-feedback" role="status" hidden></div>
-
-        <div id="an-steps" hidden>
-          <h4 class="subheading">Formulae &amp; step-by-step breakdown</h4>
-          <div class="formula-box" id="an-formula"></div>
-          <div id="an-step-groups"></div>
-          <div class="note-box" id="an-interpretation" hidden></div>
-        </div>
-
-        <p class="hint" id="an-footnote">Your entries are saved on this device automatically as you type.</p>
-      </div>
-
-      <!-- Session utilities -->
-      <div class="util-row">
-        <button type="button" class="btn btn-secondary" id="btn-session-pdf">Export session</button>
-        <button type="button" class="btn btn-secondary" id="btn-clear-work">Clear Data</button>
-      </div>
-      <p class="msg" id="util-msg" role="status" hidden></p>
-        </div><!-- /#module-area -->
-      </div><!-- /#practical-layout -->
-      </div><!-- /#student-workspace -->
-    </section>
-
-    <!-- =================== GRAPH GENERATOR =================== -->
-    <section class="app-panel" id="graph-panel" aria-label="Graph generator" tabindex="-1" hidden>
-      <div class="page-bar">
-        <button type="button" class="btn btn-ghost" data-mode-target="student">
-          &larr; Frequency Distribution
-        </button>
-        <span class="page-bar-title">Graphs</span>
-      </div>
-      <h2 class="section-title">Graph Generator</h2>
-      <p class="section-lead">
-        Choose the graph type that suits your frequency distribution. Every graph is drawn
-        from your own class intervals and frequencies and can be exported as a PNG image.
-      </p>
 
       <!-- Empty state: no frequency table yet -->
       <div class="empty" id="graph-empty">
@@ -1152,39 +1125,134 @@
             </div>
           </fieldset>
         </div>
-
-        <div class="panel-actions">
-          <button type="button" class="btn btn-secondary" id="gc-reset">Reset appearance</button>
-          <button type="button" class="btn btn-primary" data-mode-target="student"
-                  data-mode-view="workspace" data-export-step="7">Continue to Export</button>
-        </div>
-        <div class="msg" id="gc-export-msg" data-kind="ok" hidden></div>
       </div>
+
+      <div class="empty" id="graph-not-required" hidden>
+        <strong>No graph is required for this test.</strong>
+        <span>Use <strong>Next: Export</strong> below to continue.</span>
+      </div>
+        </section>
+
+        <!-- Step 7: Export -->
+        <section class="step-panel card" data-step-panel="7" aria-label="Export" hidden>
+          <h3>Export</h3>
+          <p>
+            Download your finished graph as a high-resolution PNG image and your frequency
+            distribution table as a CSV file for submission.
+          </p>
+
+          <p class="hint">Create the full session report here, or download your graph and
+             frequency table below.</p>
+
+          <h4 class="subheading">Full session report</h4>
+          <div class="field">
+            <label for="pdf-student-name">Student name</label>
+            <input type="text" id="pdf-student-name" maxlength="60" autocomplete="name"
+                   placeholder="e.g. Jane Doe">
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="btn-session-pdf">Export PDF</button>
+            <button type="button" class="btn btn-primary" id="btn-session-png">Export PNG</button>
+          </div>
+          <p class="msg" id="session-export-msg" role="status" hidden></p>
+
+          <div class="empty" id="export-empty">
+            <strong>Nothing to export yet.</strong>
+            <span>Complete your frequency table and generate a graph first.</span>
+            <div class="btn-row" style="justify-content:center">
+              <button type="button" class="btn btn-primary" data-goto-step="5">Go to frequency table</button>
+            </div>
+          </div>
+
+          <div id="export-ready" hidden>
+            <div class="msg" data-kind="info" id="export-summary"></div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="btn-export-png">Export graph (PNG)</button>
+              <button type="button" class="btn btn-secondary" id="btn-export-csv">Download frequency table (CSV)</button>
+            </div>
+            <div class="msg" id="export-msg" hidden></div>
+          </div>
+
+        </section>
+
+      </div><!-- /step-panels -->
+
+      <!-- Step controls -->
+      <div class="step-controls">
+        <button type="button" class="btn btn-secondary" id="btn-prev" disabled>Back</button>
+        <button type="button" class="btn btn-primary" id="btn-next">Next</button>
+      </div>
+      </div><!-- /#freq-module -->
+
+      <!-- =================== ANALYSIS MODULES =================== -->
+      <div class="analysis-panel card" id="analysis-panel" hidden>
+        <h3 id="an-title">Central Tendency</h3>
+        <p id="an-intro"></p>
+
+        <div class="calc-status">
+          <span class="calc-chip" id="an-mode">Validation on</span>
+          <span class="calc-chip" id="an-attempts">Unlimited attempts</span>
+        </div>
+
+        <p class="msg" id="an-nods" hidden>
+          Waiting for a dataset — ask your faculty to publish one, or open a shared link.
+        </p>
+
+        <fieldset class="field fieldset" id="an-source-field">
+          <legend>Data source</legend>
+          <label class="radio">
+            <input type="radio" name="an-source" value="raw" checked>
+            <span><strong>Raw observations</strong> — calculate from the individual values</span>
+          </label>
+          <label class="radio">
+            <input type="radio" name="an-source" value="grouped">
+            <span><strong>Frequency distribution</strong> — calculate from your class intervals
+                  and frequencies</span>
+          </label>
+        </fieldset>
+        <p class="msg" id="an-source-note" hidden></p>
+
+        <fieldset class="field fieldset" id="an-basis-field" hidden>
+          <legend>Basis of calculation</legend>
+          <label class="radio">
+            <input type="radio" name="an-basis" value="sample" checked>
+            <span><strong>Sample</strong> — divide by n &minus; 1 (use s, s<sup>2</sup>)</span>
+          </label>
+          <label class="radio">
+            <input type="radio" name="an-basis" value="population">
+            <span><strong>Population</strong> — divide by n (use &sigma;, &sigma;<sup>2</sup>)</span>
+          </label>
+        </fieldset>
+
+        <div class="grid-2" id="an-fields"></div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="btn-an-submit" disabled>Submit answers</button>
+        </div>
+
+        <div class="feedback" id="an-feedback" role="status" hidden></div>
+
+        <div id="an-steps" hidden>
+          <h4 class="subheading">Formulae &amp; step-by-step breakdown</h4>
+          <div class="formula-box" id="an-formula"></div>
+          <div id="an-step-groups"></div>
+          <div class="note-box" id="an-interpretation" hidden></div>
+        </div>
+
+        <p class="hint" id="an-footnote">Your entries are saved on this device automatically as you type.</p>
+      </div>
+
+      <!-- Session utilities -->
+      <div class="util-row">
+        <button type="button" class="btn btn-secondary" id="btn-clear-work">Clear Data</button>
+      </div>
+      <p class="msg" id="util-msg" role="status" hidden></p>
+        </div><!-- /#module-area -->
+      </div><!-- /#practical-layout -->
+      </div><!-- /#student-workspace -->
     </section>
 
   </main>
-
-  <!-- ================= SESSION EXPORT DIALOG ================= -->
-  <div class="modal-overlay" id="pdf-modal" hidden>
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pdf-modal-title">
-      <h3 id="pdf-modal-title">Export session</h3>
-      <p>Enter your name &mdash; it is printed at the top of the report so your faculty can
-         identify your work during evaluation. Then choose a format.</p>
-      <div class="field">
-        <label for="pdf-student-name">Student name</label>
-        <input type="text" id="pdf-student-name" maxlength="60" autocomplete="name"
-               placeholder="e.g. Jane Doe">
-      </div>
-      <p class="msg" id="pdf-modal-msg" role="alert" hidden></p>
-      <div class="btn-row">
-        <button type="button" class="btn btn-secondary" id="btn-pdf-cancel">Cancel</button>
-        <button type="button" class="btn btn-secondary" id="btn-pdf-generate">Export PDF</button>
-        <button type="button" class="btn btn-primary" id="btn-png-generate">Export PNG</button>
-      </div>
-      <p class="hint">PNG is the most reliable option on phones and is saved as one long
-         image. PDF opens your browser&rsquo;s print dialog.</p>
-    </div>
-  </div>
 
   <!-- ================= PNG PREVIEW DIALOG ================= -->
   <div class="modal-overlay" id="png-modal" hidden>
@@ -1205,20 +1273,21 @@
     </div>
   </div>
 
-  <script src="assets/vendor/papaparse.min.js?v=20261206-15"></script>
-  <script src="assets/js/cloud-config.js?v=20261206-15"></script>
-  <script src="assets/js/app.js?v=20261206-15"></script>
-  <script src="assets/js/dataset.js?v=20261206-15"></script>
-  <script src="assets/js/calculations.js?v=20261206-15"></script>
-  <script src="assets/js/intervals.js?v=20261206-15"></script>
-  <script src="assets/js/frequency.js?v=20261206-15"></script>
-  <script src="assets/js/charts.js?v=20261206-15"></script>
-  <script src="assets/js/graphs.js?v=20261206-15"></script>
-  <script src="assets/js/export.js?v=20261206-15"></script>
-  <script src="assets/js/faculty.js?v=20261206-15"></script>
-  <script src="assets/js/analysis.js?v=20261206-15"></script>
-  <script src="assets/js/cloud.js?v=20261206-15"></script>
-  <script src="assets/js/pdf.js?v=20261206-15"></script>
+  <script src="assets/vendor/papaparse.min.js?v=20261206-16"></script>
+  <script src="assets/js/cloud-config.js?v=20261206-16"></script>
+  <script src="assets/js/app.js?v=20261206-16"></script>
+  <script src="assets/js/dataset.js?v=20261206-16"></script>
+  <script src="assets/js/calculations.js?v=20261206-16"></script>
+  <script src="assets/js/intervals.js?v=20261206-16"></script>
+  <script src="assets/js/frequency.js?v=20261206-16"></script>
+  <script src="assets/js/charts.js?v=20261206-16"></script>
+  <script src="assets/js/graphs.js?v=20261206-16"></script>
+  <script src="assets/js/export.js?v=20261206-16"></script>
+  <script src="assets/js/faculty.js?v=20261206-16"></script>
+  <script src="assets/js/analysis.js?v=20261206-16"></script>
+  <script src="assets/js/cloud.js?v=20261206-16"></script>
+  <script src="assets/js/pdf.js?v=20261206-16"></script>
+  <script src="assets/js/faculty-report.js?v=20261206-16"></script>
 
   <!-- Print-only session report (populated on demand by pdf.js) -->
   <div id="print-view" aria-hidden="true"></div>

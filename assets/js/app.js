@@ -34,8 +34,7 @@
   var panels = {
     home: document.getElementById('home-panel'),
     faculty: document.getElementById('faculty-panel'),
-    student: document.getElementById('student-panel'),
-    graph: document.getElementById('graph-panel')
+    student: document.getElementById('student-panel')
   };
 
   var studentMenu = document.getElementById('student-menu');
@@ -258,6 +257,7 @@
     }
     if (btnNext) {
       btnNext.disabled = target === totalSteps;
+      btnNext.textContent = target === 6 ? 'Next: Export' : 'Next';
     }
 
     if (!opts || !opts.silent) {

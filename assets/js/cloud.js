@@ -340,11 +340,22 @@
     });
   }
 
-  function load(rawCode) {
+  function list() {
     if (!isConfigured()) {
       return Promise.reject(new Error('not_configured'));
     }
-    var code = normalizeCode(rawCode);
+    return request({ action: 'list' }, 15000).then(function (response) {
+      if (!response || !response.ok) {
+        throw new Error((response && response.error) || 'list_failed');
+      }
+      return Array.isArray(response.tests) ? response.tests : [];
+    });
+  }
+
+  function load(rawCode) {
+    if (!isConfigured()) {
+      return Promise.reject(new Error('not_configured'));
+    }    var code = normalizeCode(rawCode);
     if (!code) {
       return Promise.reject(new Error('invalid_code'));
     }
@@ -544,6 +555,7 @@
       window.BPS.cloud = {
         save: save,
         load: load,
+        list: list,
         ping: ping,
         isConfigured: isConfigured,
         endpoint: endpoint,

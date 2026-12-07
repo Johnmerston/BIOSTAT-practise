@@ -304,6 +304,7 @@
       if (hex && hex === PASSWORD_HASH) {
         writeLockout(null);
         setUnlocked(true);
+        loadFacultyTests();
         input.value = '';
         applyLockState();
         var title = document.querySelector('#faculty-panel .section-title');
@@ -361,6 +362,140 @@
     }
   }
 
+  /* ---------------- Saved test library ------------------- */
+
+  function formatTestDate(value) {
+    if (!value) {
+      return '';
+    }
+    var d = new Date(value);
+    return isNaN(d.getTime()) ? String(value) : d.toLocaleString();
+  }
+
+  function loadFacultyTests() {
+    var list = $('faculty-test-list');
+    var msg = $('faculty-tests-msg');
+    if (!list) {
+      return;
+    }
+
+    if (!window.BPS || !window.BPS.cloud || typeof window.BPS.cloud.list !== 'function') {
+      list.innerHTML = '';
+      setBanner(msg, 'Class sync is not configured, so saved tests cannot be listed yet.', 'error');
+      return;
+    }
+    if (window.BPS.cloud.isConfigured && !window.BPS.cloud.isConfigured()) {
+      list.innerHTML = '';
+      setBanner(msg, 'Add the class sheet Web App URL in Class sync to list saved tests.', 'error');
+      return;
+    }
+
+    list.innerHTML = '<p class="hint">Loading saved tests\u2026</p>';
+    setBanner(msg, '');
+
+    window.BPS.cloud.list().then(function (tests) {
+      list.innerHTML = '';
+      if (!tests.length) {
+        var empty = document.createElement('p');
+        empty.className = 'faculty-test-empty';
+        empty.textContent = 'No tests have been published yet.';
+        list.appendChild(empty);
+        return;
+      }
+
+      tests.forEach(function (test) {
+        var item = document.createElement('div');
+        item.className = 'faculty-test-item';
+
+        var code = document.createElement('span');
+        code.className = 'test-id';
+        code.textContent = test.code || '';
+        item.appendChild(code);
+
+        var title = document.createElement('span');
+        title.className = 'faculty-test-item-title';
+        title.textContent = test.title || 'Practical Dataset';
+        item.appendChild(title);
+
+        var meta = document.createElement('span');
+        meta.className = 'faculty-test-item-meta';
+        meta.textContent = formatTestDate(test.savedAt);
+        item.appendChild(meta);
+
+        list.appendChild(item);
+      });
+    }).catch(function (error) {
+      list.innerHTML = '';
+      var detail = String((error && error.message) || error || '');
+      if (detail === 'unknown_action') {
+        setBanner(msg,
+          'Your Apps Script needs the updated Code.gs to list saved tests. ' +
+          'Replace it and deploy a new version, then press Refresh.', 'error');
+      } else if (detail === 'not_configured') {
+        setBanner(msg, 'Add the class sheet Web App URL in Class sync first.', 'error');
+      } else {
+        setBanner(msg,
+          'Could not list saved tests (' + detail + '). Check the class sheet connection.', 'error');
+      }
+    });
+  }
+
+  /* ---------------- New test wizard ---------------------- */
+
+  function selectedTopics() {
+    var ids = ['freq', 'ct', 'disp', 'cv', 'sem'];
+    return ids.filter(function (id) {
+      var el = $('new-topic-' + id);
+      return el && el.checked;
+    });
+  }
+
+  function setupNewTestWizard() {
+    var newBtn = $('btn-new-test');
+    var continueBtn = $('btn-new-test-continue');
+    var wizard = $('new-test-wizard');
+    var builder = $('new-test-builder');
+    var msg = $('new-test-msg');
+    if (!newBtn || !wizard || !builder) {
+      return;
+    }
+
+    newBtn.addEventListener('click', function () {
+      wizard.hidden = false;
+      builder.hidden = true;
+      setBanner(msg, '');
+      var preview = $('preview-card');
+      if (preview) {
+        preview.hidden = true;
+      }
+      var codeBox = $('class-code-box');
+      if (codeBox) {
+        codeBox.hidden = true;
+      }
+      var copyPanel = $('faculty-copy-panel');
+      if (copyPanel) {
+        copyPanel.hidden = true;
+      }
+      if (window.BPS && window.BPS.facultyReport &&
+          typeof window.BPS.facultyReport.reset === 'function') {
+        window.BPS.facultyReport.reset();
+      }
+      wizard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    if (continueBtn) {
+      continueBtn.addEventListener('click', function () {
+        if (!selectedTopics().length) {
+          setBanner(msg, 'Choose at least one topic for this test.', 'error');
+          return;
+        }
+        builder.hidden = false;
+        setBanner(msg, '');
+        builder.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+  }
+
   /* ---------------- New practical exercise --------------- */
 
   function newExercise() {
@@ -391,6 +526,16 @@
     if (btn) {
       btn.addEventListener('click', newExercise);
     }
+
+    var refresh = $('btn-refresh-tests');
+    if (refresh) {
+      refresh.addEventListener('click', loadFacultyTests);
+    }
+    setupNewTestWizard();
+    window.setTimeout(loadFacultyTests, 0);
+    document.addEventListener('bps:test-published', function () {
+      window.setTimeout(loadFacultyTests, 500);
+    });
 
     var unlock = $('btn-faculty-unlock');
     var lock = $('btn-faculty-lock');

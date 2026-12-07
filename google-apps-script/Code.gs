@@ -45,6 +45,8 @@ function doGet(e) {
       };
     } else if (action === 'get') {
       result = readDataset(params.code);
+    } else if (action === 'list') {
+      result = listDatasets();
     } else {
       result = { ok: false, error: 'unknown_action' };
     }
@@ -152,6 +154,33 @@ function readDataset(rawCode) {
     savedAt: String(sheet.getRange(1, 3).getValue() || ''),
     dataset: dataset
   };
+}
+
+function listDatasets() {
+  var book = SpreadsheetApp.getActiveSpreadsheet();
+  var sheets = book.getSheets();
+  var tests = [];
+
+  sheets.forEach(function (sheet) {
+    var name = sheet.getName();
+    if (!/^TEST-?[A-Z0-9]{3,12}$/.test(name)) {
+      return;
+    }
+    var lastRow = sheet.getLastRow();
+    var title = lastRow >= 1 ? String(sheet.getRange(1, 2).getValue() || '') : '';
+    var saved = lastRow >= 1 ? sheet.getRange(1, 3).getValue() : '';
+    tests.push({
+      code: name,
+      title: title,
+      savedAt: saved instanceof Date ? saved.toISOString() : String(saved || '')
+    });
+  });
+
+  tests.sort(function (a, b) {
+    return String(b.savedAt).localeCompare(String(a.savedAt));
+  });
+
+  return { ok: true, tests: tests };
 }
 
 function saveDataset(body) {

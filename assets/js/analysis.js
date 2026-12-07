@@ -1122,7 +1122,19 @@
     return (window.BPS && window.BPS.settings && window.BPS.settings.get()) || null;
   }
 
+  function publishedTopics() {
+    var ds = readJSON(DATASET_KEY, null);
+    if (ds && ds.testConfig && Array.isArray(ds.testConfig.topics)) {
+      return ds.testConfig.topics;
+    }
+    return null;
+  }
+
   function moduleEnabled(id) {
+    var topics = publishedTopics();
+    if (topics && topics.indexOf(id) === -1) {
+      return false;
+    }
     var s = currentSettings();
     if (!s || !s.analyses) {
       return true;

@@ -16,13 +16,13 @@ devices load it with a short class code.
 | Section | Description |
 |---|---|
 | **Home** | The site always opens on a landing page with two choices: **Faculty** and **Student**. Each opens as a full page without the site banner, and a back-to-home button is always one tap away. A small **Mobile / Desktop** switch at the bottom-right lets phone users request the full desktop layout; the choice is remembered. Desktop view uses the extra width for two-column home options, a dashboard grid and a wider module menu. Shared dataset links also land here, with a note that the dataset is ready. |
-| **Faculty Dashboard** | Password-protected: generate random datasets, upload CSV/XLSX files, configure exercise settings and distribute datasets to students (via direct display or a shareable URL). Every published test set receives a short **class code** (for example `TEST001`) so faculty and students can confirm they are working on the same practical. Only devices that have entered the faculty password stay unlocked. Faculty can enable or disable each Unit I analysis module individually. |
-| **Student module menu** | The Student page lists every practical — vertically on phones and as a two-column grid on desktop — from **Frequency Distribution** through **Central Tendency**, **Dispersion**, **Coefficient of Variation** and **Standard Error**. The current class code and observation count are shown beside the list. Students can also type a **class code** to load a dataset published from another device. |
-| **Class sync (Google Sheets)** | Optional: faculty publish each dataset to a Google Sheet through a Google Apps Script Web App. Every publish creates a sheet tab named after the class code (the Test ID), and students on any device load it with **Student → Load a class dataset**. Without a class sheet, faculty can still hand out the encrypted shareable link. |
-| **Student Workspace** | Each module from the list opens as its own full-page workspace: the top **20%** shows the published raw dataset in a single row that scrolls left to right, and the bottom **80%** holds the active module. The step-by-step flow covers reading the dataset, manually calculating X<sub>min</sub>, X<sub>max</sub>, range R, number of class intervals K (square-root method, K = &radic;n rounded to the nearest whole number) and class width h, then building inclusive or exclusive class intervals and producing a frequency distribution table. |
+| **Faculty Dashboard** | Password-protected: opens with the list of tests already published to your class sheet, then **Create new test**. The wizard lets you choose the topics (frequency distribution, central tendency, dispersion, CV, standard error), generate or upload the dataset, choose the plots students should produce (optional), and publish a class code. Each publish also creates a **Faculty Copy** answer sheet with the test code, date and expected results for the selected topics, downloadable as PNG or PDF. |
+| **Student module menu** | The Student page lists every practical — vertically on phones and as a two-column grid on desktop — from **Frequency Distribution** through **Central Tendency**, **Dispersion**, **Coefficient of Variation** and **Standard Error**. Topics not included in the published test are hidden. The current class code and observation count are shown beside the list. Students can also type a **class code** to load a dataset published from another device. |
+| **Class sync (Google Sheets)** | Optional: faculty publish each dataset to a Google Sheet through a Google Apps Script Web App. Every publish creates a sheet tab named after the class code (the Test ID), and students on any device load it with **Student → Load a class dataset**. The sheet also supplies the faculty’s saved-test list and each test’s selected topics/plots. Without a class sheet, faculty can still hand out the encrypted shareable link. |
+| **Student Workspace** | Each module from the list opens as its own full-page workspace: the top **20%** shows the published raw dataset while students are reading it; from the class-interval step onward it switches to their **K** and **h**. The bottom **80%** holds the active module. The step-by-step flow covers reading the dataset, manually calculating X<sub>min</sub>, X<sub>max</sub>, range R, number of class intervals K (square-root method, K = &radic;n rounded to the nearest whole number) and class width h, then building inclusive or exclusive class intervals and producing a frequency distribution table. |
 | **Unit I analysis modules** | Four modules alongside the frequency distribution: **Central Tendency** (mean, median, mode), **Dispersion** (min, max, range, variance, SD), **Coefficient of Variation** (CV % with interpretation) and **Standard Error** (SEM, sample versus population basis). Students calculate every value by hand and submit for automated evaluation; wrong answers receive a hint explaining the likely mistake, and each submission reveals the formulae with a step-by-step breakdown. Each module works from the raw observations or from the student's frequency distribution wherever that is mathematically applicable. |
-| **Graph Generator** | Histogram, bar graph and frequency polygon generated from the student's own class intervals and frequencies, with full customisation and PNG/CSV export. It opens from the Graph Generator step of the frequency distribution rather than from a separate top-level page. |
-| **Session report (PDF or PNG)** | One click asks for the student's name, then compiles the whole work session — student name, **Test ID**, dataset, manual calculations, frequency table, every submitted analysis with answers, hints, formulae and working, plus the plots — into a report. Export it as a PDF through the browser's print dialog or as one long PNG image with an in-app preview. Nothing leaves the device. |
+| **Graph Generator** | Histogram, bar graph and frequency polygon generated from the student's own class intervals and frequencies, with full customisation. It is built into **step 6** of the frequency workspace; the next button leads to the export step. The graph PNG is downloaded from step 7. |
+| **Session report (PDF or PNG)** | Step 7 shows the student-name field and both **Export PDF** and **Export PNG** buttons. The report contains the student name, **Test ID**, dataset, manual calculations, frequency table, every submitted analysis with answers, hints, formulae and working, plus the generated graph. PDF opens the print dialog; PNG opens a long image preview with Save/Share/Open. Nothing leaves the device. |
 | **Clear Data** | A two-tap *Clear Data* option wipes saved answers and progress so a student can restart with the pushed dataset, while keeping the published dataset and faculty configuration. |
 
 ## Technology stack
@@ -74,6 +74,7 @@ biostatistics-simulator/
 │   │   ├── graphs.js         # graph panel controls          (Phase 6)
 │   │   ├── export.js         # PNG and CSV export            (Phase 8)
 │   │   ├── faculty.js        # password gate + faculty config  (Phase 9)
+│   │   ├── faculty-report.js # Faculty Copy answer sheet (PNG/PDF)
 │   │   ├── analysis.js       # Unit I analysis modules (manual grading, hints)
 │   │   └── pdf.js            # session report: PDF print + PNG image
 │   │
@@ -199,19 +200,28 @@ same dataset by typing a short class code.
 **Updating an existing deployment:** paste the new `Code.gs`, then use
 **Deploy → Manage deployments → edit the current deployment → Version: New version →
 Deploy**. The `/exec` URL stays the same, so `cloud-config.js` does not need changing.
+The saved-test list uses the `list` action in the current `Code.gs`; redeploy once after
+updating an older deployment.
 
 ### Faculty workflow
 
-1. Generate or upload a dataset and press **Publish to student workspace**.
-2. The app uploads it and shows the **class code** (the Test ID, e.g. `TEST001`).
-3. The Google Sheet gets a new tab with that code as its name.
-4. Give the class code to the students (write it on the board, or use **Copy**).
+1. Unlock the dashboard. **Saved tests** lists the test tabs already in the class sheet.
+2. Press **Create new test**, choose the topics for this test and continue.
+3. Generate a dataset (or upload a CSV/XLSX).
+4. Choose which plots students should produce, if any. Plots are optional.
+5. Press **Publish test code to students**.
+6. The app shows the **class code** (the Test ID, e.g. `TEST001`) and creates the
+   **Faculty Copy** panel. The copy contains the code, date, selected topics and the
+   expected answers; download it as PNG or PDF.
+7. The Google Sheet gets a new tab with the class code as its name. The selected topics
+   and plots travel with the dataset so students on other devices see the same test.
 
 ### Student workflow
 
 1. Open **Student**.
 2. Under **Load a class dataset**, type the class code and press **Load**.
 3. The dataset opens in the Frequency Distribution workspace with its Test ID visible.
+   Modules and graph types not included in the test are hidden.
 
 The code is not case-sensitive and the `TEST` prefix is optional, so `001` also works.
 Codes run `TEST001`, `TEST002`, and so on. If two publishing devices pick the same
