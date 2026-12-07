@@ -15,6 +15,7 @@
   var DEFAULTS = {
     /* Type */
     type: 'histogram',
+    rendered: false,
     /* General (Module 5) */
     title: '',
     xTitle: '',
@@ -491,6 +492,9 @@
       return;
     }
 
+    state.rendered = true;
+    save();
+
     // Unequal widths notice — histogram only
     densityMsg.hidden = !(spec.type === 'histogram' && spec.density);
 
@@ -617,8 +621,14 @@
     });
 
     // Data changes
-    document.addEventListener('bps:intervals-changed', render);
-    document.addEventListener('bps:dataset-published', render);
+    document.addEventListener('bps:intervals-changed', function () {
+      state.rendered = false;
+      render();
+    });
+    document.addEventListener('bps:dataset-published', function () {
+      state.rendered = false;
+      render();
+    });
 
     // Faculty permissions (Module 7)
     document.addEventListener('bps:settings-changed', function () {
@@ -688,6 +698,9 @@
     getSpec: buildSpec,
     getSpecFor: function (type) {
       return buildSpec(type);
+    },
+    hasRendered: function () {
+      return !!state.rendered;
     },
     getDims: function () {
       return { width: state.width, height: state.height };

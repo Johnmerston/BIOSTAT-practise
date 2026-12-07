@@ -321,14 +321,9 @@
 
   /* ------------------------- Plots -------------------------- */
 
-  function renderPlot(type) {
-    var graphs = window.BPS && window.BPS.graphs;
+  function renderPlot(spec) {
     var charts = window.BPS && window.BPS.charts;
-    if (!graphs || !charts || typeof graphs.getSpecFor !== 'function') {
-      return null;
-    }
-    var spec = graphs.getSpecFor(type);
-    if (!spec) {
+    if (!charts || !spec) {
       return null;
     }
     var canvas = document.createElement('canvas');
@@ -348,19 +343,25 @@
   }
 
   function buildPlotsSection() {
-    var cfg = settings();
-    var types = Array.isArray(cfg.allowedTypes) && cfg.allowedTypes.length
-      ? cfg.allowedTypes
-      : ['histogram', 'bar', 'polygon'];
-    var parts = [];
-    types.forEach(function (type) {
-      var url = renderPlot(type);
-      if (url) {
-        parts.push('<p><strong>' + esc(TYPE_NAMES[type] || type) + '</strong></p>' +
-          '<img src="' + url + '" alt="' + esc(TYPE_NAMES[type] || type) + '">');
-      }
-    });
-    return parts.length ? parts.join('') : null;
+    var graphs = window.BPS && window.BPS.graphs;
+    if (!graphs || typeof graphs.getSpec !== 'function') {
+      return null;
+    }
+    // Only include the graph the student actually generated and last
+    // worked on, never the other permitted graph types.
+    if (typeof graphs.hasRendered === 'function' && !graphs.hasRendered()) {
+      return null;
+    }
+    var spec = graphs.getSpec();
+    if (!spec) {
+      return null;
+    }
+    var url = renderPlot(spec);
+    if (!url) {
+      return null;
+    }
+    return '<p><strong>' + esc(TYPE_NAMES[spec.type] || spec.type) + '</strong></p>' +
+      '<img src="' + url + '" alt="' + esc(TYPE_NAMES[spec.type] || spec.type) + '">';
   }
 
   /* --------------------- Report assembly -------------------- */
