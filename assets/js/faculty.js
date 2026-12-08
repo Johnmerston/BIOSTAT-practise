@@ -380,10 +380,17 @@
     }
 
     if (!window.BPS || !window.BPS.cloud || typeof window.BPS.cloud.list !== 'function') {
+      var attempts = (loadFacultyTests._attempts || 0) + 1;
+      loadFacultyTests._attempts = attempts;
+      if (attempts <= 12) {
+        window.setTimeout(loadFacultyTests, 200);
+        return;
+      }
       list.innerHTML = '';
       setBanner(msg, 'Class sync is not configured, so saved tests cannot be listed yet.', 'error');
       return;
     }
+    loadFacultyTests._attempts = 0;
     if (window.BPS.cloud.isConfigured && !window.BPS.cloud.isConfigured()) {
       list.innerHTML = '';
       setBanner(msg, 'Add the class sheet Web App URL in Class sync to list saved tests.', 'error');
