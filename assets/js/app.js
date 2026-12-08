@@ -156,6 +156,9 @@
     if (workspaceTitle) {
       workspaceTitle.textContent = moduleTitle(activeId) || 'Student workspace';
     }
+    if (window.BPS.dataset && typeof window.BPS.dataset.setStep === 'function') {
+      window.BPS.dataset.setStep(state.step);
+    }
     window.requestAnimationFrame(fitPracticalLayout);
   }
 

@@ -613,6 +613,36 @@
 
   /* ================== PUBLISH & SHARE URL ===================== */
 
+  function defaultModuleFor(ds) {
+    var topics = ds && ds.testConfig && Array.isArray(ds.testConfig.topics)
+      ? ds.testConfig.topics
+      : null;
+    if (topics && topics.indexOf('freq') === -1) {
+      var order = ['ct', 'disp', 'cv', 'sem'];
+      for (var i = 0; i < order.length; i++) {
+        if (topics.indexOf(order[i]) !== -1) {
+          return order[i];
+        }
+      }
+    }
+    return 'freq';
+  }
+
+  function openFirstFor(ds) {
+    if (!window.BPS) {
+      return;
+    }
+    var moduleId = defaultModuleFor(ds);
+    if (typeof window.BPS.openModule === 'function') {
+      window.BPS.openModule(moduleId);
+    } else {
+      window.BPS.setMode('student');
+    }
+    if (moduleId === 'freq') {
+      window.BPS.goToStep(2);
+    }
+  }
+
   function showClassCode(code) {
     var box = $('class-code-box');
     if (!box) {
@@ -788,12 +818,7 @@
       'Published to the student workspace. Class code: ' + code + '.', 'ok');
 
     if (window.BPS) {
-      if (window.BPS.openModule) {
-        window.BPS.openModule('freq');
-      } else {
-        window.BPS.setMode('student');
-      }
-      window.BPS.goToStep(2);
+      openFirstFor(staged);
     }
   }
 
@@ -973,7 +998,13 @@
     if (window.BPS && window.BPS.getState) {
       step = Number(window.BPS.getState().step) || step;
     }
-    var showKh = step >= 4;
+    var activeModule = null;
+    if (window.BPS && window.BPS.analysis &&
+        typeof window.BPS.analysis.getState === 'function') {
+      var analysisState = window.BPS.analysis.getState();
+      activeModule = analysisState && analysisState.active;
+    }
+    var showKh = step >= 4 && (!activeModule || activeModule === 'freq');
 
     khWrap.hidden = !showKh;
     scroll.hidden = showKh;
@@ -1216,12 +1247,7 @@
     document.dispatchEvent(new CustomEvent('bps:dataset-published', { detail: ds }));
 
     if (window.BPS) {
-      if (typeof window.BPS.openModule === 'function') {
-        window.BPS.openModule('freq');
-      } else {
-        window.BPS.setMode('student');
-      }
-      window.BPS.goToStep(2);
+      openFirstFor(ds);
     }
 
     return 'ok';
@@ -1269,14 +1295,7 @@
     var openWorkspaceBtn = $('btn-open-workspace');
     if (openWorkspaceBtn) {
       openWorkspaceBtn.addEventListener('click', function () {
-        if (window.BPS) {
-          if (typeof window.BPS.openModule === 'function') {
-            window.BPS.openModule('freq');
-          } else {
-            window.BPS.setMode('student');
-          }
-          window.BPS.goToStep(2);
-        }
+        openFirstFor(loadDataset());
       });
     }
 

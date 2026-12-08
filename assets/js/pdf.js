@@ -23,8 +23,10 @@
   }
   var btnSessionPdf = document.getElementById('btn-session-pdf');
   var btnSessionPng = document.getElementById('btn-session-png');
-  var msgEl = document.getElementById('session-export-msg');
+  var pageMsgEl = document.getElementById('session-export-msg');
+  var analysisMsgEl = document.getElementById('analysis-export-msg');
   var nameInput = document.getElementById('pdf-student-name');
+  var analysisNameInput = document.getElementById('analysis-student-name');
   var pngModal = document.getElementById('png-modal');
   var pngImg = document.getElementById('png-preview-img');
   var pngSave = document.getElementById('btn-png-save');
@@ -43,11 +45,23 @@
     bar: 'Bar graph',
     polygon: 'Frequency polygon'
   };
-
   /* ------------------------- Helpers ----------------------- */
 
   function $(id) {
     return document.getElementById(id);
+  }
+
+  function analysisActive() {
+    var panel = $('analysis-panel');
+    return !!(panel && !panel.hidden);
+  }
+
+  function activeNameInput() {
+    return analysisActive() && analysisNameInput ? analysisNameInput : nameInput;
+  }
+
+  function activeMsgEl() {
+    return analysisActive() && analysisMsgEl ? analysisMsgEl : pageMsgEl;
   }
 
   function readJSON(key, fallback) {
@@ -432,11 +446,12 @@
   }
 
   function readName() {
-    var name = nameInput ? nameInput.value.trim() : '';
+    var input = activeNameInput();
+    var name = input ? input.value.trim() : '';
     if (!name) {
-      setBanner(msgEl, 'Enter your name before generating the report.', 'error');
-      if (nameInput) {
-        nameInput.focus();
+      setBanner(activeMsgEl(), 'Enter your name before generating the report.', 'error');
+      if (input) {
+        input.focus();
       }
       return null;
     }
@@ -472,9 +487,10 @@
     }
     var name = String(studentName || loadStudentName() || '').trim();
     if (!name) {
-      setBanner(msgEl, 'Enter your name before generating the report.', 'error');
-      if (nameInput) {
-        nameInput.focus();
+      setBanner(activeMsgEl(), 'Enter your name before generating the report.', 'error');
+      var nameField = activeNameInput();
+      if (nameField) {
+        nameField.focus();
       }
       return;
     }
@@ -482,7 +498,7 @@
     printView.innerHTML = buildHtml(name);
     printView.setAttribute('aria-hidden', 'false');
 
-    setBanner(msgEl,
+    setBanner(activeMsgEl(),
       'Your session report is ready \u2014 choose \u201cSave as PDF\u201d in the print dialog.', 'info');
 
     var cleaned = false;
@@ -624,7 +640,7 @@
 
   function openPngPreview(dataUrl, filenameOverride, titleOverride) {
     if (!pngModal) {
-      setBanner(msgEl, 'Session image ready, but the preview could not open.', 'error');
+      setBanner(activeMsgEl(), 'Session image ready, but the preview could not open.', 'error');
       return;
     }
 
@@ -722,15 +738,16 @@
     }
     var name = String(studentName || loadStudentName() || '').trim();
     if (!name) {
-      setBanner(msgEl, 'Enter your name before generating the report.', 'error');
-      if (nameInput) {
-        nameInput.focus();
+      setBanner(activeMsgEl(), 'Enter your name before generating the report.', 'error');
+      var nameField = activeNameInput();
+      if (nameField) {
+        nameField.focus();
       }
       return Promise.reject(new Error('A student name is required.'));
     }
 
     imageBusy = true;
-    setBanner(msgEl, 'Building the session image\u2026 this can take a few seconds.', 'info');
+    setBanner(activeMsgEl(), 'Building the session image\u2026 this can take a few seconds.', 'info');
 
     return ensureHtmlToImage()
       .then(function () {
@@ -738,13 +755,13 @@
       })
       .then(function (dataUrl) {
         imageBusy = false;
-        setBanner(msgEl, 'Session image ready.', 'ok');
+        setBanner(activeMsgEl(), 'Session image ready.', 'ok');
         openPngPreview(dataUrl);
       })
       .catch(function (error) {
         imageBusy = false;
         var detail = String((error && error.message) || error || '');
-        setBanner(msgEl,
+        setBanner(activeMsgEl(),
           'Could not build the PNG on this browser. Try Export PDF instead.' +
           (detail ? ' (' + detail + ')' : ''), 'error');
         throw error;
@@ -752,15 +769,36 @@
   }
 
   function init() {
-    if (nameInput) {
-      nameInput.value = loadStudentName();
-    }
-    if (btnSessionPdf) {
-      btnSessionPdf.addEventListener('click', exportPdfFromPage);
-    }
-    if (btnSessionPng) {
-      btnSessionPng.addEventListener('click', exportPngFromPage);
-    }
+    var nameFields = [nameInput, analysisNameInput].filter(Boolean);
+    var savedName = loadStudentName();
+    nameFields.forEach(function (input) {
+      input.value = savedName;
+      input.addEventListener('input', function () {
+        saveStudentName(input.value.trim());
+        nameFields.forEach(function (other) {
+          if (other !== input) {
+            other.value = input.value;
+          }
+        });
+      });
+      input.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          exportPdfFromPage();
+        }
+      });
+    });
+
+    [btnSessionPdf, document.getElementById('analysis-export-pdf')].forEach(function (btn) {
+      if (btn) {
+        btn.addEventListener('click', exportPdfFromPage);
+      }
+    });
+    [btnSessionPng, document.getElementById('analysis-export-png')].forEach(function (btn) {
+      if (btn) {
+        btn.addEventListener('click', exportPngFromPage);
+      }
+    });
     if (pngClose) {
       pngClose.addEventListener('click', closePngPreview);
     }
@@ -774,14 +812,6 @@
       pngModal.addEventListener('click', function (event) {
         if (event.target === pngModal) {
           closePngPreview();
-        }
-      });
-    }
-    if (nameInput) {
-      nameInput.addEventListener('keydown', function (event) {
-        if (event.key === 'Enter') {
-          event.preventDefault();
-          exportPdfFromPage();
         }
       });
     }

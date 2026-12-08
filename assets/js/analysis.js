@@ -1130,10 +1130,26 @@
     return null;
   }
 
+  function topicEnabled(id) {
+    var topics = publishedTopics();
+    return !topics || topics.indexOf(id) !== -1;
+  }
+
+  function firstAvailableModule() {
+    var order = ['freq', 'ct', 'disp', 'cv', 'sem'];
+    for (var i = 0; i < order.length; i++) {
+      var id = order[i];
+      if (topicEnabled(id) && (id === 'freq' || moduleEnabled(id))) {
+        return id;
+      }
+    }
+    return 'freq';
+  }
+
   function moduleEnabled(id) {
     var topics = publishedTopics();
-    if (topics && topics.indexOf(id) === -1) {
-      return false;
+    if (topics) {
+      return topics.indexOf(id) !== -1;
     }
     var s = currentSettings();
     if (!s || !s.analyses) {
@@ -1196,27 +1212,27 @@
     var fallback = false;
     moduleButtons.forEach(function (btn) {
       var id = btn.getAttribute('data-module');
-      if (id === 'freq') {
-        return;
-      }
-      var enabled = moduleEnabled(id);
+      var enabled = id === 'freq' ? topicEnabled('freq') : moduleEnabled(id);
       btn.hidden = !enabled;
       if (!enabled && state.active === id) {
         fallback = true;
       }
     });
-    if (fallback) {
-      setModule('freq', { silent: true });
+    if (fallback || !topicEnabled(state.active)) {
+      setModule(firstAvailableModule(), { silent: true });
     }
   }
 
   function setModule(id, opts) {
-    if (id !== 'freq') {
-      if (!MODULES[id] || !moduleEnabled(id)) {
-        id = 'freq';
+    if (id === 'freq') {
+      if (!topicEnabled('freq')) {
+        id = firstAvailableModule();
       }
+    } else if (!MODULES[id] || !moduleEnabled(id)) {
+      id = firstAvailableModule();
     }
     state.active = id;
+    save();
     save();
 
     moduleButtons.forEach(function (btn) {
