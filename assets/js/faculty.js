@@ -532,7 +532,11 @@
       refresh.addEventListener('click', loadFacultyTests);
     }
     setupNewTestWizard();
-    window.setTimeout(loadFacultyTests, 0);
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', loadFacultyTests);
+    } else {
+      window.setTimeout(loadFacultyTests, 0);
+    }
     document.addEventListener('bps:test-published', function () {
       window.setTimeout(loadFacultyTests, 500);
     });

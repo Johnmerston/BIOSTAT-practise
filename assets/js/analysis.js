@@ -1791,6 +1791,7 @@
     window.BPS = window.BPS || {};
     window.BPS.analysis = {
       setModule: setModule,
+      refreshModules: refreshModuleButtons,
       getReport: buildReport,
       getState: function () {
         return JSON.parse(JSON.stringify(state));

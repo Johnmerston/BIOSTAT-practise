@@ -151,6 +151,9 @@
           activeId = analysisState.active;
         }
       }
+      if (typeof window.BPS.analysis.refreshModules === 'function') {
+        window.BPS.analysis.refreshModules();
+      }
     }
 
     if (workspaceTitle) {
